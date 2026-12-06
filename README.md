@@ -13,5 +13,5 @@
 ## Archivos incluidos
 - `Dashboard_Trabajo_Final_Econometria.html` (y copia `index.html` para GitHub Pages): Plataforma interactiva autocontenida (React + Tailwind + Recharts).
 - `Trabajo_Final_Econometria_ECV2025.ipynb`: Notebook reproducible con limpieza, EDA, estimación MPL (HC3), Logit (HC1), Probit (HC1), AME, Odds Ratios y diagnósticos (3.1–3.12).
-- `Base_Depurada_ECV2025.xlsx`: Base de datos depurada con las 17 columnas finales del modelo (0 `NaN`).
+- `Base de Datos de Variables.xlsx`: Base de datos depurada con las 17 columnas finales del modelo (0 `NaN`).
 - `Informe_Final_Econometria_I.docx`: Informe académico final (<= 10 páginas, formato APA).

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  BookOpen,
   Check,
   CheckCircle2,
   Code2,
@@ -82,6 +83,7 @@ function normCDF(x) {
 }
 
 const TABS = [
+  { id: "contextualizacion", label: "Contextualización", icon: BookOpen },
   { id: "resumen", label: "Resumen Ejecutivo", icon: LayoutDashboard },
   { id: "datos", label: "Datos y EDA", icon: Database },
   { id: "modelos", label: "MPL vs. Logit vs. Probit", icon: Scale },
@@ -91,8 +93,19 @@ const TABS = [
   { id: "codigo", label: "Código Python", icon: Code2 },
 ];
 
+const VARIABLES_CONTEXTO = [
+  { var: "hospitalizado (Y)", codigo: "P6133 (Salud)", rol: "Dependiente (0/1)", desc: "1 si la persona fue hospitalizada en los últimos 12 meses; 0 en caso contrario. Sin mezclar con enfermedad crónica.", signo: "Variable objetivo" },
+  { var: "edad y edad_2", codigo: "P6040 (Carac. Hogar)", rol: "Continua + cuadrática", desc: "Edad en años cumplidos y su cuadrado para capturar el riesgo convexo no lineal del ciclo de vida.", signo: "Positivo creciente (+)" },
+  { var: "mujer y mujer_x_edad", codigo: "P6020 (Carac. Hogar)", rol: "Binaria + interacción", desc: "Sexo femenino e interacción con edad para controlar el efecto maternidad en mujeres en edad fértil.", signo: "mujer (+), interacción (-)" },
+  { var: "enfermedad_cronica", codigo: "P1930 (Salud)", rol: "Binaria (0/1)", desc: "1 si le diagnosticaron una enfermedad crónica en los últimos 12 meses (preexistencia observable).", signo: "Positivo fuerte (+)" },
+  { var: "Nivel educativo (3 dummies)", codigo: "P8587 + P1088 (Educación)", rol: "Categórica (base: Primaria)", desc: "Secundaria/Media, Técnico/Tecnólogo y Universitario/Posgrado (unificando estudiantes y no estudiantes).", signo: "Ambiguo (+/-)" },
+  { var: "ln_ingreso_pc", codigo: "PERCAPITA (Servicios)", rol: "Continua logarítmica", desc: "Logaritmo natural del ingreso per cápita mensual del hogar: ln(PERCAPITA + 1).", signo: "Prevención (-) vs. acceso (+)" },
+  { var: "zona_urbana", codigo: "CLASE (Vivienda)", rol: "Binaria (0/1)", desc: "1 si reside en cabecera urbana; 0 en centros poblados y rural disperso.", signo: "Positivo por acceso (+)" },
+  { var: "Régimen salud (3 dummies)", codigo: "P6090 + P6100 (Salud)", rol: "Categórica (base: Contributivo)", desc: "Subsidiado, Especial y Sin afiliación en el Sistema General de Seguridad Social en Salud.", signo: "Sin afiliación (-)" },
+];
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState("resumen");
+  const [activeTab, setActiveTab] = useState("contextualizacion");
   const [modelView, setModelView] = useState("coefs");
   const [activeCodeBlock, setActiveCodeBlock] = useState(1);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -282,6 +295,110 @@ export default function App() {
 
       {/* Contenido principal */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+        {/* VISTA 0: CONTEXTUALIZACIÓN DEL TRABAJO */}
+        {activeTab === "contextualizacion" && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader
+                title="Contextualización del Trabajo de Investigación (DANE – ECV 2025)"
+                description="Enfoque microeconométrico aplicado a la tarificación basada en riesgo en seguros de salud y medicina prepagada"
+                icon={BookOpen}
+              />
+              <div className="space-y-4 text-sm text-[#0F172A] leading-relaxed">
+                <p>
+                  En los mercados de <strong>seguros de salud y planes de medicina prepagada</strong> en Colombia, la sostenibilidad financiera y la fijación actuarialmente justa de primas dependen de estimar con precisión la probabilidad de siniestralidad médica de cada afiliado. La <strong>hospitalización</strong> representa uno de los eventos de mayor severidad y costo financiero para el asegurador.
+                </p>
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F3D5E] mb-1">
+                    Pregunta de Investigación (Punto 3.1)
+                  </p>
+                  <p className="text-sm font-medium text-[#0F172A]">
+                    ¿Qué factores demográficos, clínicos observables, socioeconómicos y de afiliación al sistema de salud determinan la probabilidad de hospitalización anual en Colombia en 2025, y cómo orientan la asignación de índices de riesgo en aseguradoras de salud?
+                  </p>
+                </div>
+                <p className="text-[#475569]">
+                  <strong>Fundamento económico (Punto 3.9):</strong> El análisis se sustenta en <strong>Arrow (1963)</strong> (la incertidumbre sobre la ocurrencia de la enfermedad explica la demanda de aseguramiento), <strong>Akerlof (1970)</strong> (asimetría de información y selección adversa) y <strong>Rothschild y Stiglitz (1976)</strong> (necesidad de clasificación de riesgo o <em>screening</em> mediante características observables). Para evitar <strong>causalidad inversa</strong>, se excluyó explícitamente del modelo la autopercepción actual del estado de salud (<code>P6127</code>).
+                </p>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Variables Utilizadas y Justificación Operativa (ECV 2025 — N = 220,378)"
+                description="Construidas a partir del cruce de 5 módulos oficiales del DANE (Base de Datos de Variables.xlsx, 0 valores NaN)"
+                icon={Database}
+              />
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de variables utilizadas en el modelo econométrico">
+                <table className="academic-table">
+                  <thead>
+                    <tr>
+                      <th>Variable</th>
+                      <th>Código DANE</th>
+                      <th>Tipo / Rol</th>
+                      <th>Definición operativa</th>
+                      <th>Signo esperado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {VARIABLES_CONTEXTO.map((v) => (
+                      <tr key={v.var}>
+                        <td className="font-semibold text-[#0F3D5E]">{v.var}</td>
+                        <td className="font-mono text-xs text-[#475569]">{v.codigo}</td>
+                        <td className="text-xs">{v.rol}</td>
+                        <td className="text-xs sm:text-sm text-[#0F172A]">{v.desc}</td>
+                        <td className="text-xs font-medium text-[#0F766E]">{v.signo}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mt-4 p-3.5 rounded-md bg-slate-50 border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed">
+                <strong className="text-[#0F172A]">Aclaración económica clave (Acceso efectivo vs. riesgo biológico):</strong>{" "}
+                El ingreso per cápita, la zona urbana y el régimen de salud capturan simultáneamente riesgo subyacente y <strong>acceso efectivo a servicios hospitalarios</strong> (utilización observada frente a riesgo biológico puro). Por ello, una menor hospitalización en personas sin afiliación refleja barreras de acceso y no necesariamente mejor salud.
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Modelos Econométricos Utilizados y Por Qué"
+                description="Comparación metodológica entre el enfoque lineal de referencia y los modelos de probabilidad discreta no lineales"
+                icon={Scale}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 text-sm">
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-[#0F172A]">1. MPL (MCO Robusto HC3)</h3>
+                    <Badge tone="neutral">Referencia</Badge>
+                  </div>
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    Se estima como punto de partida lineal. Sin embargo, al ser Y binaria (0/1), viola la homocedasticidad (confirmado por Breusch-Pagan y White), asume efectos marginales constantes y genera <strong>121 predicciones fuera de [0, 1]</strong>.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-[#0F3D5E]">2. Modelo Logit (HC1)</h3>
+                    <Badge tone="navy">Principal</Badge>
+                  </div>
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    Estimado por Máxima Verosimilitud usando la función logística acumulada. Garantiza probabilidades predichas estrictamente entre <strong>0 y 1</strong>, permite efectos marginales no lineales (<strong>AME</strong>) y ofrece interpretación directa en <strong>Odds Ratios</strong>.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-[#0F766E]">3. Modelo Probit (HC1)</h3>
+                    <Badge tone="teal">Robustez</Badge>
+                  </div>
+                  <p className="text-xs text-[#475569] leading-relaxed">
+                    Estimado por Máxima Verosimilitud bajo distribución normal estándar acumulada. Sirve como contraste directo de robustez frente al Logit: ambos producen signos, significancias, <strong>AME</strong> y poder discriminante (<strong>AUC = 0,675</strong>) prácticamente idénticos.
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
         {/* VISTA 1: RESUMEN EJECUTIVO */}
         {activeTab === "resumen" && (
           <div className="space-y-6">
@@ -1135,7 +1252,7 @@ export default function App() {
 
             <Card>
               <CardHeader
-                title="Base de Datos Final Depurada (Base_Depurada_ECV2025.xlsx)"
+                title="Base de Datos Final Depurada (Base de Datos de Variables.xlsx)"
                 description={`Previsualización de las primeras ${EXTRA.base.muestra_filas} observaciones reales de las ${fmtInt(EXTRA.base.total_filas)} incluidas en las estimaciones.`}
                 icon={Table2}
                 right={

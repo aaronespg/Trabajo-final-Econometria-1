@@ -11,99 +11,95 @@
     "n_y1": 9711,
     "n_y0": 210667,
     "tasa_hospitalizacion_pct": 4.41,
-    "n_percapita_cero": 1245
+    "n_percapita_cero": 1234
   },
   "limpieza": {
     "duplicados_llaves": {
-      "Salud (D,SP,O)": 0,
-      "Caracteristicas (D,SP,O)": 0,
-      "Educacion (D,SP,O)": 0,
-      "Vivienda (D)": 0,
-      "Servicios (D,SE)": 0
+      "Base_Final (DIRECTORIO, SECUENCIA_P, ORDEN)": 0
     },
     "faltantes_por_variable": [
       {
         "variable": "hospitalizado",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "edad",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "edad_2",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "mujer",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "mujer_x_edad",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "enfermedad_cronica",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "educ_secundaria_media",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "educ_tecnico_tecnologo",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "educ_superior",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "ln_ingreso_pc",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "zona_urbana",
         "faltantes": 0,
         "pct_faltantes": 0.0,
-        "validos": 221043
+        "validos": 220378
       },
       {
         "variable": "regimen_subsidiado",
-        "faltantes": 665,
-        "pct_faltantes": 0.301,
+        "faltantes": 0,
+        "pct_faltantes": 0.0,
         "validos": 220378
       },
       {
         "variable": "regimen_especial",
-        "faltantes": 665,
-        "pct_faltantes": 0.301,
+        "faltantes": 0,
+        "pct_faltantes": 0.0,
         "validos": 220378
       },
       {
         "variable": "sin_afiliacion",
-        "faltantes": 665,
-        "pct_faltantes": 0.301,
+        "faltantes": 0,
+        "pct_faltantes": 0.0,
         "validos": 220378
       }
     ]
@@ -1593,43 +1589,43 @@
         "tpr": 0.7064
       },
       {
-        "fpr": 0.492,
-        "tpr": 0.7154
+        "fpr": 0.4919,
+        "tpr": 0.7153
       },
       {
-        "fpr": 0.502,
-        "tpr": 0.7243
+        "fpr": 0.5019,
+        "tpr": 0.7242
       },
       {
         "fpr": 0.5121,
-        "tpr": 0.7334
+        "tpr": 0.7333
       },
       {
-        "fpr": 0.5239,
+        "fpr": 0.5238,
         "tpr": 0.7411
       },
       {
         "fpr": 0.5345,
-        "tpr": 0.7495
+        "tpr": 0.7494
       },
       {
         "fpr": 0.5443,
-        "tpr": 0.7564
+        "tpr": 0.7563
       },
       {
         "fpr": 0.5543,
-        "tpr": 0.7643
+        "tpr": 0.7642
       },
       {
-        "fpr": 0.5658,
+        "fpr": 0.5657,
         "tpr": 0.7724
       },
       {
-        "fpr": 0.5763,
-        "tpr": 0.7808
+        "fpr": 0.5762,
+        "tpr": 0.7807
       },
       {
-        "fpr": 0.5894,
+        "fpr": 0.5893,
         "tpr": 0.7878
       },
       {
@@ -1637,15 +1633,15 @@
         "tpr": 0.7966
       },
       {
-        "fpr": 0.6182,
-        "tpr": 0.8068
+        "fpr": 0.6181,
+        "tpr": 0.8067
       },
       {
         "fpr": 0.6338,
-        "tpr": 0.8152
+        "tpr": 0.8151
       },
       {
-        "fpr": 0.6469,
+        "fpr": 0.6468,
         "tpr": 0.8235
       },
       {
@@ -1654,14 +1650,14 @@
       },
       {
         "fpr": 0.6689,
-        "tpr": 0.8347
+        "tpr": 0.8346
       },
       {
-        "fpr": 0.6805,
+        "fpr": 0.6804,
         "tpr": 0.8387
       },
       {
-        "fpr": 0.6923,
+        "fpr": 0.6922,
         "tpr": 0.8469
       },
       {
@@ -1820,7 +1816,7 @@
       },
       {
         "fpr": 0.1148,
-        "tpr": 0.3634
+        "tpr": 0.3635
       },
       {
         "fpr": 0.1251,
@@ -1852,7 +1848,7 @@
       },
       {
         "fpr": 0.2045,
-        "tpr": 0.4714
+        "tpr": 0.4715
       },
       {
         "fpr": 0.2165,
@@ -1863,7 +1859,7 @@
         "tpr": 0.4893
       },
       {
-        "fpr": 0.239,
+        "fpr": 0.2391,
         "tpr": 0.4993
       },
       {
@@ -1875,7 +1871,7 @@
         "tpr": 0.5192
       },
       {
-        "fpr": 0.2713,
+        "fpr": 0.2711,
         "tpr": 0.5305
       },
       {
@@ -1900,10 +1896,10 @@
       },
       {
         "fpr": 0.3396,
-        "tpr": 0.5902
+        "tpr": 0.5901
       },
       {
-        "fpr": 0.3505,
+        "fpr": 0.3504,
         "tpr": 0.6002
       },
       {
@@ -1920,7 +1916,7 @@
       },
       {
         "fpr": 0.3941,
-        "tpr": 0.6378
+        "tpr": 0.6377
       },
       {
         "fpr": 0.4044,
@@ -1936,7 +1932,7 @@
       },
       {
         "fpr": 0.4373,
-        "tpr": 0.6689
+        "tpr": 0.6688
       },
       {
         "fpr": 0.4491,
@@ -1951,7 +1947,7 @@
         "tpr": 0.6987
       },
       {
-        "fpr": 0.4818,
+        "fpr": 0.4817,
         "tpr": 0.7075
       },
       {
@@ -2145,52 +2141,52 @@
   },
   "simulador": {
     "logit_params": {
-      "const": -3.8739036462217618,
-      "edad": 0.012551003450880581,
-      "edad_2": 2.7301507300503317e-05,
-      "mujer": 0.6204801920065924,
-      "mujer_x_edad": -0.010519879182405331,
-      "enfermedad_cronica": 1.2998314551101406,
+      "const": -3.873903646221765,
+      "edad": 0.012551003450880593,
+      "edad_2": 2.7301507300503243e-05,
+      "mujer": 0.6204801920065929,
+      "mujer_x_edad": -0.01051987918240534,
+      "enfermedad_cronica": 1.2998314551101409,
       "educ_secundaria_media": 0.06659428664449625,
-      "educ_tecnico_tecnologo": 0.19561153563510708,
-      "educ_superior": 0.0639036254860801,
-      "ln_ingreso_pc": -0.02488051468432021,
-      "zona_urbana": 0.08903907895338885,
-      "regimen_subsidiado": 0.11016948211453441,
-      "regimen_especial": 0.047676679652072215,
-      "sin_afiliacion": -0.5143099221673478
+      "educ_tecnico_tecnologo": 0.19561153563510714,
+      "educ_superior": 0.06390362548608008,
+      "ln_ingreso_pc": -0.02488051468432004,
+      "zona_urbana": 0.08903907895338889,
+      "regimen_subsidiado": 0.11016948211453467,
+      "regimen_especial": 0.047676679652072014,
+      "sin_afiliacion": -0.5143099221673475
     },
     "probit_params": {
-      "const": -2.0463366695122787,
-      "edad": 0.004965813217389496,
-      "edad_2": 2.0953203585676364e-05,
+      "const": -2.0463366695122778,
+      "edad": 0.004965813217389495,
+      "edad_2": 2.0953203585676374e-05,
       "mujer": 0.26548796278852466,
       "mujer_x_edad": -0.004445731829011023,
       "enfermedad_cronica": 0.6304600697839887,
-      "educ_secundaria_media": 0.03312713304904935,
-      "educ_tecnico_tecnologo": 0.0919300642331712,
-      "educ_superior": 0.0328485032439255,
-      "ln_ingreso_pc": -0.011499289515208606,
-      "zona_urbana": 0.040439225633819964,
-      "regimen_subsidiado": 0.04739711659701129,
-      "regimen_especial": 0.02424592340157746,
-      "sin_afiliacion": -0.21736052666093683
+      "educ_secundaria_media": 0.03312713304904932,
+      "educ_tecnico_tecnologo": 0.09193006423317117,
+      "educ_superior": 0.032848503243925506,
+      "ln_ingreso_pc": -0.01149928951520868,
+      "zona_urbana": 0.04043922563381995,
+      "regimen_subsidiado": 0.04739711659701118,
+      "regimen_especial": 0.02424592340157752,
+      "sin_afiliacion": -0.21736052666093703
     },
     "mpl_params": {
-      "const": 0.025840417883605662,
-      "edad": 5.7931202438127905e-05,
-      "edad_2": 5.956203614993626e-06,
-      "mujer": 0.019189476202406644,
-      "mujer_x_edad": -0.000360300186623266,
-      "enfermedad_cronica": 0.08943674133490388,
-      "educ_secundaria_media": 0.0032923273429670795,
-      "educ_tecnico_tecnologo": 0.008908315316042227,
-      "educ_superior": 0.0035076630395719298,
-      "ln_ingreso_pc": -0.0011911104383449062,
-      "zona_urbana": 0.003650997969990045,
-      "regimen_subsidiado": 0.004522617356120849,
-      "regimen_especial": 0.0016785002299895756,
-      "sin_afiliacion": -0.011876288277844106
+      "const": 0.025840417883605624,
+      "edad": 5.7931202438129355e-05,
+      "edad_2": 5.956203614993691e-06,
+      "mujer": 0.01918947620240667,
+      "mujer_x_edad": -0.00036030018662326575,
+      "enfermedad_cronica": 0.08943674133490385,
+      "educ_secundaria_media": 0.003292327342967085,
+      "educ_tecnico_tecnologo": 0.008908315316042276,
+      "educ_superior": 0.0035076630395718795,
+      "ln_ingreso_pc": -0.0011911104383449083,
+      "zona_urbana": 0.003650997969990049,
+      "regimen_subsidiado": 0.004522617356120842,
+      "regimen_especial": 0.001678500229989563,
+      "sin_afiliacion": -0.011876288277844066
     },
     "ingreso_pc_mediano": 610833
   }
