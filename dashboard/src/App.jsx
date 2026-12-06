@@ -1,0 +1,1090 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Info,
+  LayoutDashboard,
+  Scale,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  ErrorBar,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Scatter,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import DATA from "./data/resultados_modelo.json";
+import escudoUnal from "./assets/escudo_unal_blanco.png";
+import { Badge, Card, CardHeader, ChartSource, KpiCard } from "./components/ui.jsx";
+
+function fmt(val, dec = 4) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
+  return Number(val).toFixed(dec);
+}
+
+function fmtPval(p) {
+  if (p === null || p === undefined || Number.isNaN(Number(p))) return "--";
+  if (Number(p) < 0.0001) return "< 0.0001";
+  return Number(p).toFixed(4);
+}
+
+function getExactCoefSe(modelKey, varName, coefObj) {
+  const exactCoef = DATA.simulador?.[`${modelKey}_params`]?.[varName] ?? coefObj.coef;
+  const exactSe =
+    coefObj.se_rob === 0 && coefObj.stat
+      ? Math.abs(exactCoef / coefObj.stat)
+      : coefObj.se_rob;
+  const dec = varName === "edad_2" ? 6 : varName === "mujer_x_edad" || varName === "edad" ? 5 : 4;
+  return { coef: fmt(exactCoef, dec), se: fmt(exactSe, dec) };
+}
+
+function fmtInt(val) {
+  if (val === null || val === undefined) return "--";
+  return Number(val).toLocaleString("es-CO");
+}
+
+function logitCDF(z) {
+  return 1 / (1 + Math.exp(-z));
+}
+
+function normCDF(x) {
+  const a1 = 0.254829592;
+  const a2 = -0.284496736;
+  const a3 = 1.421413741;
+  const a4 = -1.453152027;
+  const a5 = 1.061405429;
+  const p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  const z = Math.abs(x) / Math.sqrt(2.0);
+  const t = 1.0 / (1.0 + p * z);
+  const y = 1.0 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-z * z));
+  return 0.5 * (1.0 + sign * y);
+}
+
+const TABS = [
+  { id: "resumen", label: "Resumen Ejecutivo", icon: LayoutDashboard },
+  { id: "datos", label: "Datos y EDA", icon: Database },
+  { id: "modelos", label: "MPL vs. Logit vs. Probit", icon: Scale },
+  { id: "diagnosticos", label: "Diagnósticos (3.11)", icon: ShieldCheck },
+  { id: "simulador", label: "Simulador de Riesgo", icon: SlidersHorizontal },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("resumen");
+  const [modelView, setModelView] = useState("coefs");
+  const [winW, setWinW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
+
+  useEffect(() => {
+    const onResize = () => setWinW(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const isCompact = winW < 640;
+
+  // Estado del simulador interactivo
+  const [sim, setSim] = useState({
+    edad: 35,
+    mujer: 0,
+    enfermedad_cronica: 0,
+    nivel_educativo: "secundaria",
+    ingreso_pc: DATA.simulador?.ingreso_pc_mediano || 700000,
+    zona_urbana: 1,
+    regimen: "contributivo",
+  });
+
+  const simResult = useMemo(() => {
+    const xVec = {
+      const: 1,
+      edad: sim.edad,
+      edad_2: sim.edad * sim.edad,
+      mujer: sim.mujer,
+      mujer_x_edad: sim.mujer * sim.edad,
+      enfermedad_cronica: sim.enfermedad_cronica,
+      educ_secundaria_media: sim.nivel_educativo === "secundaria" ? 1 : 0,
+      educ_tecnico_tecnologo: sim.nivel_educativo === "tecnico" ? 1 : 0,
+      educ_superior: sim.nivel_educativo === "superior" ? 1 : 0,
+      ln_ingreso_pc: Math.log1p(Math.max(0, sim.ingreso_pc)),
+      zona_urbana: sim.zona_urbana,
+      regimen_subsidiado: sim.regimen === "subsidiado" ? 1 : 0,
+      regimen_especial: sim.regimen === "especial" ? 1 : 0,
+      sin_afiliacion: sim.regimen === "sin_afiliacion" ? 1 : 0,
+    };
+
+    const dot = (params) =>
+      Object.keys(params).reduce((acc, k) => acc + params[k] * (xVec[k] ?? 0), 0);
+
+    const pLogit = logitCDF(dot(DATA.simulador.logit_params)) * 100;
+    const pProbit = normCDF(dot(DATA.simulador.probit_params)) * 100;
+    const pMpl = dot(DATA.simulador.mpl_params) * 100;
+    const tasaBase = DATA.meta.tasa_hospitalizacion_pct;
+    const indiceRiesgo = pLogit / tasaBase;
+
+    return { pLogit, pProbit, pMpl, indiceRiesgo, tasaBase };
+  }, [sim]);
+
+  const forestData = useMemo(() => {
+    return DATA.ame_logit
+      .filter((r) => !["edad_2", "mujer_x_edad"].includes(r.variable))
+      .map((r) => ({
+        etiqueta: r.etiqueta,
+        ame: Number((r.dydx * 100).toFixed(3)),
+        err: [
+          Number(((r.dydx - r.ci_low) * 100).toFixed(3)),
+          Number(((r.ci_high - r.dydx) * 100).toFixed(3)),
+        ],
+        sig: r.p_valor < 0.05,
+        p_valor: r.p_valor,
+      }))
+      .sort((a, b) => a.ame - b.ame);
+  }, []);
+
+  const rocCombined = useMemo(() => {
+    const l = DATA.roc.logit;
+    const p = DATA.roc.probit;
+    return l.map((pt, i) => ({
+      fpr: pt.fpr,
+      logit: pt.tpr,
+      probit: p[i] ? p[i].tpr : pt.tpr,
+      azar: pt.fpr,
+    }));
+  }, []);
+
+  const { meta, modelos, diagnosticos, matriz_confusion } = DATA;
+  const ameMapL = Object.fromEntries(DATA.ame_logit.map((a) => [a.variable, a]));
+  const ameMapP = Object.fromEntries(DATA.ame_probit.map((a) => [a.variable, a]));
+  const orMap = Object.fromEntries(DATA.odds_ratios.map((o) => [o.variable, o]));
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      {/* Encabezado editorial */}
+      <header className="bg-[#0F3D5E] text-white border-b border-[#0B2D45]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+            <img
+              src={escudoUnal}
+              alt="Escudo Universidad Nacional de Colombia"
+              className="h-12 sm:h-16 md:h-20 w-auto shrink-0 select-none"
+            />
+            <div className="sm:border-l sm:border-white/20 sm:pl-4 min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-slate-200">
+                Universidad Nacional de Colombia — Econometría I (Seguros de Salud)
+              </p>
+              <h1 className="text-lg sm:text-2xl font-bold tracking-tight mt-1 text-white leading-snug">
+                Riesgo de Siniestralidad Médica en Colombia (DANE – ECV 2025)
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-200 mt-1">
+                Determinantes de hospitalización anual y asignación de índices de riesgo en aseguradoras de salud
+              </p>
+              <p className="text-xs text-slate-200 mt-1.5">
+                <strong className="text-white">Autores:</strong> Lauren Nicolle Camargo Tuiran, Aaron Espejo Gonzalez y Neider David Morales Molina
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 bg-[#0B2D45] border border-slate-500/40 rounded-lg px-3.5 py-2.5 text-xs text-slate-100 shrink-0 self-start lg:self-auto">
+            <Activity className="w-5 h-5 text-[#2DD4BF] shrink-0" aria-hidden="true" />
+            <div className="tabular-nums">
+              <div className="font-semibold text-white">
+                N = {fmtInt(meta.n_final)} personas (ECV 2025)
+              </div>
+              <div className="text-slate-200">
+                Hospitalización (Y = 1): {meta.tasa_hospitalizacion_pct} % | Logit / Probit / MPL
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Navegación por pestañas */}
+      <nav aria-label="Secciones del panel econométrico" className="bg-white border-b border-[#E2E8F0] sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-nowrap sm:flex-wrap overflow-x-auto gap-2">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const isActive = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                data-tab={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? "bg-[#0F3D5E] text-white border-[#0F3D5E]"
+                    : "bg-white text-[#0F172A] border-[#CBD5E1] hover:bg-slate-100"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Contenido principal */}
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+        {/* VISTA 1: RESUMEN EJECUTIVO */}
+        {activeTab === "resumen" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <KpiCard
+                label="Muestra Analítica (ECV 2025)"
+                value={fmtInt(meta.n_final)}
+                sub={`Población 5+ años depurada (pérdida NaN: ${(meta.n_eliminados_nan / meta.n_con_educacion * 100).toFixed(2)} %)`}
+                accent="navy"
+              />
+              <KpiCard
+                label="Tasa de Hospitalización (Y = 1)"
+                value={`${meta.tasa_hospitalizacion_pct} %`}
+                sub={`${fmtInt(meta.n_y1)} hospitalizados vs. ${fmtInt(meta.n_y0)} no hospitalizados`}
+                accent="crimson"
+              />
+              <KpiCard
+                label="Pseudo-R2 McFadden (Logit)"
+                value={fmt(modelos.logit.pseudo_r2, 4)}
+                sub={`LR Chi2(${diagnosticos.lr_test_logit.df}) = ${fmtInt(diagnosticos.lr_test_logit.stat)} (p < 0,0001)`}
+                accent="teal"
+              />
+              <KpiCard
+                label="Poder Discriminante (AUC ROC)"
+                value={fmt(modelos.logit.auc, 4)}
+                sub={`Probit AUC = ${fmt(modelos.probit.auc, 4)} | Exactitud (0.50) = ${modelos.logit.exactitud_05} %`}
+                accent="navy"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <Card className="lg:col-span-7">
+                <CardHeader
+                  title="Pregunta de Investigación y Fundamento Económico"
+                  description="Enmarcado en tarificación actuarial y clasificación de riesgo en seguros de salud"
+                  icon={Info}
+                />
+                <div className="space-y-3 text-sm text-[#0F172A] leading-relaxed">
+                  <p>
+                    <strong>Pregunta central (3.1):</strong> ¿Qué factores demográficos, clínicos observables, socioeconómicos y de afiliación al sistema de salud determinan la probabilidad de hospitalización anual en Colombia en 2025, y cómo orientan la asignación de índices de riesgo en aseguradoras de salud (medicina prepagada y seguros de salud)?
+                  </p>
+                  <p className="text-[#475569]">
+                    Siguiendo a <strong>Arrow (1963)</strong>, la incertidumbre inherente a la siniestralidad médica explica la demanda de aseguramiento; sin embargo, como advierten <strong>Akerlof (1970)</strong> y <strong>Rothschild y Stiglitz (1976)</strong>, la asimetría de información genera selección adversa que exige mecanismos de clasificación de riesgo observables (<em>screening</em>) mediante edad, sexo y preexistencias crónicas.
+                  </p>
+                  <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#0F3D5E]">
+                      Hallazgos Empíricos Principales (AME Logit)
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 text-sm text-[#0F172A] tabular-nums">
+                      <li>
+                        <strong>Enfermedad crónica:</strong> aumenta la probabilidad de hospitalización en{" "}
+                        <strong className="text-[#991B1B]">
+                          +{(ameMapL.enfermedad_cronica.dydx * 100).toFixed(2)} pp
+                        </strong>{" "}
+                        (OR = {fmt(orMap.enfermedad_cronica.or, 2)}, p &lt; 0,001).
+                      </li>
+                      <li>
+                        <strong>Sexo e interacción con edad:</strong> ser mujer incrementa el riesgo en edades fértiles (canal maternidad), con pendiente decreciente en la edad (<code>mujer_x_edad &lt; 0</code>, p &lt; 0,001).
+                      </li>
+                      <li>
+                        <strong>Acceso efectivo vs. riesgo biológico:</strong> no tener afiliación reduce la hospitalización observada en{" "}
+                        <strong>{(ameMapL.sin_afiliacion.dydx * 100).toFixed(2)} pp</strong> frente al régimen contributivo, evidenciando barreras de acceso efectivo más que menor riesgo biológico puro.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="lg:col-span-5">
+                <CardHeader
+                  title="Hospitalización por Edad y Sexo"
+                  description="Evidencia del pico de maternidad en mujeres jóvenes y repunte en adultos mayores"
+                  icon={Activity}
+                />
+                <div className="h-[290px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={DATA.eda_graficos.perfil_edad_sexo} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="grupo" tick={{ fontSize: 12, fill: "#475569" }} />
+                      <YAxis unit="%" tick={{ fontSize: 12, fill: "#475569" }} />
+                      <Tooltip formatter={(v) => [`${v} %`, ""]} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Line type="monotone" dataKey="mujeres" name="Mujeres" stroke="#0F3D5E" strokeWidth={2.5} dot={{ r: 3.5 }} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="hombres" name="Hombres" stroke="#0F766E" strokeWidth={2.5} strokeDasharray="5 3" dot={{ r: 3.5 }} isAnimationActive={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <ChartSource />
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* VISTA 2: DATOS Y EDA */}
+        {activeTab === "datos" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <KpiCard label="Módulo Salud + Carac." value={fmtInt(meta.n_salud_total)} sub="0 duplicados en (DIRECTORIO, SECUENCIA_P, ORDEN)" accent="navy" />
+              <KpiCard label="Cruce con Educación (5+)" value={fmtInt(meta.n_con_educacion)} sub="Unificación P8587 + P1088 sin pérdida de estudiantes" accent="teal" />
+              <KpiCard label="Eliminados por NaN" value={fmtInt(meta.n_eliminados_nan)} sub="Códigos 9 (No sabe/No informa) en régimen de salud" accent="amber" />
+              <KpiCard label="PERCAPITA = 0 (ln+1)" value={fmtInt(meta.n_percapita_cero)} sub="Retenidos mediante ln(PERCAPITA + 1)" accent="navy" />
+            </div>
+
+            <Card>
+              <CardHeader
+                title="Tasa de Hospitalización por Preexistencia Crónica y Régimen de Salud"
+                description="Contraste descriptivo entre riesgo clínico observable y acceso efectivo por aseguramiento"
+                icon={Database}
+              />
+              <div className="h-[310px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={DATA.eda_graficos.por_cronica_y_regimen} margin={{ top: 10, right: 12, left: isCompact ? -12 : 0, bottom: isCompact ? 38 : 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis
+                      dataKey="categoria"
+                      interval={0}
+                      angle={isCompact ? -28 : 0}
+                      textAnchor={isCompact ? "end" : "middle"}
+                      tick={{ fontSize: isCompact ? 10 : 12, fill: "#0F172A" }}
+                    />
+                    <YAxis unit="%" tick={{ fontSize: isCompact ? 10 : 12, fill: "#475569" }} />
+                    <Tooltip formatter={(v) => [`${v} %`, "Hospitalización"]} />
+                    <Bar dataKey="tasa" name="Tasa de hospitalización (%)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                      {DATA.eda_graficos.por_cronica_y_regimen.map((entry, idx) => (
+                        <Cell
+                          key={entry.categoria}
+                          fill={idx === 1 ? "#991B1B" : idx === 0 ? "#64748B" : idx === 5 ? "#B45309" : idx === 3 ? "#0D9488" : "#0F3D5E"}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <ChartSource />
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Estadística Descriptiva Global y Desagregada (Y = 1 vs. Y = 0) — Punto 3.8"
+                description={`Muestra final depurada N = ${fmtInt(meta.n_final)}. Base sectorial/educativa: Primaria o menos; Régimen base: Contributivo.`}
+                icon={Database}
+              />
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de estadísticas descriptivas">
+                <table className="academic-table tabular-nums">
+                  <thead>
+                    <tr>
+                      <th>Variable</th>
+                      <th className="text-right">Media</th>
+                      <th className="text-right">Desv. Est.</th>
+                      <th className="text-right">Mediana</th>
+                      <th className="text-right">Media (Y=1)</th>
+                      <th className="text-right">Media (Y=0)</th>
+                      <th>Prueba</th>
+                      <th className="text-right">p-valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {DATA.descriptivas.map((r) => (
+                      <tr key={r.variable}>
+                        <td className="font-medium">{r.etiqueta}</td>
+                        <td className="text-right">{fmt(r.media, 4)}</td>
+                        <td className="text-right">{fmt(r.desv_est, 4)}</td>
+                        <td className="text-right">{fmt(r.mediana, 2)}</td>
+                        <td className="text-right font-medium text-[#0F3D5E]">{fmt(r.media_y1, 4)}</td>
+                        <td className="text-right text-[#475569]">{fmt(r.media_y0, 4)}</td>
+                        <td className="text-xs text-[#475569]">{r.prueba}</td>
+                        <td className="text-right font-semibold">{fmtPval(r.p_valor)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Diagnóstico de Outliers en Variables Continuas (Punto 3.6)"
+                description="Evaluación mediante Rango Intercuartílico (IQR) y percentiles P1–P99"
+                icon={AlertTriangle}
+              />
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de diagnóstico de outliers">
+                <table className="academic-table tabular-nums">
+                  <thead>
+                    <tr>
+                      <th>Variable</th>
+                      <th className="text-right">Mín.</th>
+                      <th className="text-right">P1</th>
+                      <th className="text-right">Mediana</th>
+                      <th className="text-right">P99</th>
+                      <th className="text-right">Máx.</th>
+                      <th className="text-right">Atípicos IQR</th>
+                      <th className="text-right">Fuera P1–P99</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {DATA.outliers.map((o) => (
+                      <tr key={o.variable}>
+                        <td className="font-mono text-xs font-semibold">{o.variable}</td>
+                        <td className="text-right">{fmt(o.min, 2)}</td>
+                        <td className="text-right">{fmt(o.p1, 2)}</td>
+                        <td className="text-right">{fmt(o.mediana, 2)}</td>
+                        <td className="text-right">{fmt(o.p99, 2)}</td>
+                        <td className="text-right">{fmt(o.max, 2)}</td>
+                        <td className="text-right">{fmtInt(o.n_outliers_iqr)} ({o.pct_outliers_iqr} %)</td>
+                        <td className="text-right">{fmtInt(o.n_fuera_p1_p99)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* VISTA 3: COMPARADOR DE MODELOS */}
+        {activeTab === "modelos" && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader
+                title="Comparador Econométrico: MPL (HC3) vs. Logit (HC1) vs. Probit (HC1)"
+                description="Errores estándar robustos entre paréntesis. Significancia: *** p < 0,01; ** p < 0,05; * p < 0,10."
+                icon={Scale}
+                right={
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "coefs", label: "Coeficientes" },
+                      { id: "ame", label: "Efectos Marginales (AME)" },
+                      { id: "odds", label: "Odds Ratios (Logit)" },
+                    ].map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setModelView(b.id)}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded border transition-colors ${
+                          modelView === b.id
+                            ? "bg-[#0F3D5E] text-white border-[#0F3D5E]"
+                            : "bg-white text-[#0F172A] border-[#CBD5E1] hover:bg-slate-100"
+                        }`}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                }
+              />
+
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla comparativa de modelos econométricos">
+                {modelView === "coefs" && (
+                  <table className="academic-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th>Variable explicativa</th>
+                        <th className="text-right">MPL (HC3)</th>
+                        <th className="text-right">Logit (HC1)</th>
+                        <th className="text-right">Probit (HC1)</th>
+                        <th className="text-right">p-valor (Logit)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.keys(modelos.logit.coeficientes).map((v) => {
+                        const mc = modelos.mpl.coeficientes[v];
+                        const lc = modelos.logit.coeficientes[v];
+                        const pc = modelos.probit.coeficientes[v];
+                        const mEx = getExactCoefSe("mpl", v, mc);
+                        const lEx = getExactCoefSe("logit", v, lc);
+                        const pEx = getExactCoefSe("probit", v, pc);
+                        return (
+                          <tr key={v}>
+                            <td className="font-medium">{lc.etiqueta}</td>
+                            <td className="text-right">
+                              {mEx.coef}{mc.stars}{" "}
+                              <span className="text-xs text-[#475569]">({mEx.se})</span>
+                            </td>
+                            <td className="text-right font-medium text-[#0F3D5E]">
+                              {lEx.coef}{lc.stars}{" "}
+                              <span className="text-xs text-[#475569] font-normal">({lEx.se})</span>
+                            </td>
+                            <td className="text-right font-medium text-[#0F766E]">
+                              {pEx.coef}{pc.stars}{" "}
+                              <span className="text-xs text-[#475569] font-normal">({pEx.se})</span>
+                            </td>
+                            <td className="text-right">{fmtPval(lc.p_valor)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+
+                {modelView === "ame" && (
+                  <table className="academic-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th>Variable explicativa</th>
+                        <th className="text-right">MPL (Efecto lineal)</th>
+                        <th className="text-right">AME Logit</th>
+                        <th className="text-right">AME Probit</th>
+                        <th className="text-right">p-valor (AME Logit)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {DATA.ame_logit.map((al) => {
+                        const ap = ameMapP[al.variable];
+                        const mc = modelos.mpl.coeficientes[al.variable];
+                        const mEx = getExactCoefSe("mpl", al.variable, mc);
+                        const isSmall = al.variable === "edad_2";
+                        const dec = isSmall ? 6 : al.variable === "mujer_x_edad" ? 5 : 4;
+                        // Para edad_2, aproximar AME exacto mediante factor promedio g(Xb) = AME(edad)/beta(edad)
+                        const scaleL = ameMapL.edad.dydx / DATA.simulador.logit_params.edad;
+                        const scaleP = ameMapP.edad.dydx / DATA.simulador.probit_params.edad;
+                        const alVal = isSmall ? DATA.simulador.logit_params.edad_2 * scaleL : al.dydx;
+                        const alSe = isSmall && al.z ? Math.abs(alVal / al.z) : al.se;
+                        const apVal = isSmall ? DATA.simulador.probit_params.edad_2 * scaleP : ap.dydx;
+                        const apSe = isSmall && ap.z ? Math.abs(apVal / ap.z) : ap.se;
+                        return (
+                          <tr key={al.variable}>
+                            <td className="font-medium">{al.etiqueta}</td>
+                            <td className="text-right">{mEx.coef}{mc.stars}</td>
+                            <td className="text-right font-semibold text-[#0F3D5E]">
+                              {fmt(alVal, dec)}{al.stars}{" "}
+                              <span className="text-xs text-[#475569] font-normal">({fmt(alSe, dec)})</span>
+                            </td>
+                            <td className="text-right font-semibold text-[#0F766E]">
+                              {fmt(apVal, dec)}{ap.stars}{" "}
+                              <span className="text-xs text-[#475569] font-normal">({fmt(apSe, dec)})</span>
+                            </td>
+                            <td className="text-right">{fmtPval(al.p_valor)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+
+                {modelView === "odds" && (
+                  <table className="academic-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th>Variable explicativa</th>
+                        <th className="text-right">Odds Ratio (exp β)</th>
+                        <th className="text-right">IC 95 % Inferior</th>
+                        <th className="text-right">IC 95 % Superior</th>
+                        <th className="text-right">p-valor</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {DATA.odds_ratios.map((o) => (
+                        <tr key={o.variable}>
+                          <td className="font-medium">{o.etiqueta}</td>
+                          <td className="text-right font-semibold text-[#0F3D5E]">{fmt(o.or, 4)}</td>
+                          <td className="text-right">{fmt(o.ci_low, 4)}</td>
+                          <td className="text-right">{fmt(o.ci_high, 4)}</td>
+                          <td className="text-right">{fmtPval(o.p_valor)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              <div className="mt-4 p-3.5 rounded-md bg-slate-50 border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed">
+                <strong className="text-[#0F172A]">Nota sobre la notación de significancia:</strong>{" "}
+                Los asteriscos junto a cada estimación indican el nivel de significancia estadística:{" "}
+                <strong className="text-[#0F172A]">***</strong> significativo al 1 % (p &lt; 0,01),{" "}
+                <strong className="text-[#0F172A]">**</strong> significativo al 5 % (p &lt; 0,05) y{" "}
+                <strong className="text-[#0F172A]">*</strong> significativo al 10 % (p &lt; 0,10); la ausencia de asteriscos indica que el efecto no es estadísticamente significativo al 10 %. Los valores entre paréntesis corresponden a los errores estándar robustos.
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs tabular-nums">
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-1">
+                  <div className="font-semibold text-[#0F172A]">MPL (MCO Robusto HC3)</div>
+                  <div className="text-[#475569]">R2 = {fmt(modelos.mpl.r2, 4)} | R2 ajustado = {fmt(modelos.mpl.r2_adj, 4)}</div>
+                  <div className="text-[#991B1B] font-medium">Predicciones fuera de [0, 1]: {fmtInt(modelos.mpl.pred_fuera_01)} ({modelos.mpl.pct_fuera_01} %)</div>
+                </div>
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-1">
+                  <div className="font-semibold text-[#0F3D5E]">Logit (MLE Robusto HC1)</div>
+                  <div className="text-[#475569]">Pseudo-R2 = {fmt(modelos.logit.pseudo_r2, 4)} | Log-Lik = {fmt(modelos.logit.log_lik, 1)}</div>
+                  <div className="text-[#475569]">AIC = {modelos.logit.aic} | BIC = {modelos.logit.bic}</div>
+                </div>
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-1">
+                  <div className="font-semibold text-[#0F766E]">Probit (MLE Robusto HC1)</div>
+                  <div className="text-[#475569]">Pseudo-R2 = {fmt(modelos.probit.pseudo_r2, 4)} | Log-Lik = {fmt(modelos.probit.log_lik, 1)}</div>
+                  <div className="text-[#475569]">AIC = {modelos.probit.aic} | BIC = {modelos.probit.bic}</div>
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Variables Estadísticamente Significativas (Modelo Logit — Nivel Individual)"
+                description="Clasificación automática según p-valor robusto (HC1) para lectura rápida en sustentación"
+                icon={CheckCircle2}
+              />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm tabular-nums">
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                    <span className="font-semibold text-[#0F3D5E]">Significativas al 1 % (p &lt; 0,01)</span>
+                    <Badge tone="teal">
+                      {DATA.ame_logit.filter((a) => a.p_valor < 0.01).length} variables
+                    </Badge>
+                  </div>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-[#0F172A]">
+                    {DATA.ame_logit
+                      .filter((a) => a.p_valor < 0.01)
+                      .map((a) => (
+                        <li key={a.variable} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 border-b border-slate-200/70 pb-1.5 last:border-0">
+                          <span className="font-medium">{a.etiqueta}</span>
+                          <span className="sm:text-right shrink-0 text-[#475569]">
+                            AME: <strong className="text-[#0F3D5E]">{a.dydx >= 0 ? "+" : ""}{(a.dydx * 100).toFixed(2)} pp</strong> ({fmtPval(a.p_valor)})
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+
+                <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-2.5 flex flex-col justify-between">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                      <span className="font-semibold text-[#475569]">No significativas en Logit (p &gt; 0,10)</span>
+                      <Badge tone="neutral">
+                        {DATA.ame_logit.filter((a) => a.p_valor >= 0.10).length} variables
+                      </Badge>
+                    </div>
+                    <ul className="space-y-1.5 text-xs sm:text-sm text-[#0F172A]">
+                      {DATA.ame_logit
+                        .filter((a) => a.p_valor >= 0.10)
+                        .map((a) => (
+                          <li key={a.variable} className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-1 last:border-0">
+                            <span className="font-medium">{a.etiqueta}</span>
+                            <span className="text-right shrink-0 text-[#475569]">
+                              p = {fmtPval(a.p_valor)}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                  <p className="text-xs text-[#475569] leading-relaxed pt-2 border-t border-[#E2E8F0]">
+                    Nota: <strong>Edad al cuadrado</strong> no es significativa de forma aislada en Logit (p = 0,2249), pero sí resulta estadísticamente significativa al 5 % en Probit (p = 0,0493) y al 1 % en MPL, por lo que se conserva por sustento teórico de no linealidad del ciclo de vida.
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader
+                title="Forest Plot de Efectos Marginales Promedio — AME Logit (IC 95 %)"
+                description="Cambio en puntos porcentuales en la probabilidad de hospitalización anual (excluye términos cuadrático y de interacción por escala)"
+                icon={Activity}
+              />
+              <div className="h-[440px] sm:h-[420px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart layout="vertical" data={forestData} margin={{ top: 14, right: isCompact ? 14 : 30, left: isCompact ? 4 : 16, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis type="number" unit=" pp" tick={{ fontSize: isCompact ? 10 : 12, fill: "#475569" }} />
+                    <YAxis
+                      type="category"
+                      dataKey="etiqueta"
+                      width={isCompact ? 128 : 215}
+                      padding={{ top: 12, bottom: 12 }}
+                      tick={{ fontSize: isCompact ? 9.5 : 11.5, fill: "#0F172A" }}
+                    />
+                    <Tooltip formatter={(v) => [`${v} pp`, "AME Logit"]} />
+                    <ReferenceLine x={0} stroke="#0F172A" strokeDasharray="4 4" />
+                    <Bar
+                      dataKey="ame"
+                      name="AME Logit (pp)"
+                      barSize={6}
+                      fill="#0F3D5E"
+                      radius={[3, 3, 3, 3]}
+                      isAnimationActive={false}
+                    >
+                      <ErrorBar dataKey="err" width={6} strokeWidth={2} stroke="#0F3D5E" direction="x" />
+                    </Bar>
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              <ChartSource />
+            </Card>
+          </div>
+        )}
+
+        {/* VISTA 4: DIAGNÓSTICOS (3.11) */}
+        {activeTab === "diagnosticos" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader
+                  title="Curva ROC y Poder Discriminante (AUC)"
+                  description={`Logit AUC = ${fmt(DATA.roc.auc_logit, 4)} | Probit AUC = ${fmt(DATA.roc.auc_probit, 4)}`}
+                  icon={ShieldCheck}
+                />
+                <div className="h-[310px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={rocCombined} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="fpr" type="number" domain={[0, 1]} tick={{ fontSize: 12, fill: "#475569" }} label={{ value: "1 - Especificidad", position: "insideBottom", offset: -4, fontSize: 12, fill: "#475569" }} />
+                      <YAxis type="number" domain={[0, 1]} tick={{ fontSize: 12, fill: "#475569" }} label={{ value: "Sensibilidad", angle: -90, position: "insideLeft", fontSize: 12, fill: "#475569" }} />
+                      <Tooltip formatter={(v) => [fmt(v, 3), ""]} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Line type="monotone" dataKey="logit" name={`Logit (AUC=${fmt(DATA.roc.auc_logit, 3)})`} stroke="#0F3D5E" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="probit" name={`Probit (AUC=${fmt(DATA.roc.auc_probit, 3)})`} stroke="#0F766E" strokeWidth={2} strokeDasharray="5 3" dot={false} isAnimationActive={false} />
+                      <Line type="linear" dataKey="azar" name="Azar (0.50)" stroke="#94A3B8" strokeWidth={1.2} strokeDasharray="3 3" dot={false} isAnimationActive={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <ChartSource />
+              </Card>
+
+              <Card>
+                <CardHeader
+                  title="Multicolinealidad (VIF) por Variable"
+                  description="Colinealidad estructural esperada en polinomio edad/edad_2 e interacción mujer*edad; resto de covariables VIF < 2,5"
+                  icon={AlertTriangle}
+                />
+                <div className="h-[340px] sm:h-[310px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart layout="vertical" data={diagnosticos.vif} margin={{ top: 5, right: isCompact ? 12 : 20, left: isCompact ? 0 : 10, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis type="number" tick={{ fontSize: isCompact ? 10 : 11, fill: "#475569" }} />
+                      <YAxis type="category" dataKey="etiqueta" width={isCompact ? 122 : 175} tick={{ fontSize: isCompact ? 9.5 : 10.5, fill: "#0F172A" }} />
+                      <Tooltip formatter={(v) => [fmt(v, 2), "VIF"]} />
+                      <ReferenceLine x={10} stroke="#991B1B" strokeDasharray="4 4" />
+                      <Bar dataKey="vif" radius={[0, 3, 3, 0]} isAnimationActive={false}>
+                        {diagnosticos.vif.map((entry) => (
+                          <Cell key={entry.variable} fill={entry.vif > 10 ? "#B45309" : "#0F3D5E"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <ChartSource />
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <Card className="lg:col-span-7">
+                <CardHeader
+                  title="Batería de Pruebas Estadísticas (Punto 3.11)"
+                  description="Verificación de significancia conjunta, heterocedasticidad y especificación"
+                  icon={CheckCircle2}
+                />
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de pruebas diagnósticas 3.11">
+                  <table className="academic-table tabular-nums">
+                    <thead>
+                      <tr>
+                        <th>Prueba</th>
+                        <th>Estadístico</th>
+                        <th className="text-right">p-valor</th>
+                        <th>Interpretación</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="font-medium">Razón de Verosimilitud (LR Logit)</td>
+                        <td className="font-mono text-xs">Chi2({diagnosticos.lr_test_logit.df}) = {diagnosticos.lr_test_logit.stat}</td>
+                        <td className="text-right">&lt; 0,0001</td>
+                        <td className="text-xs text-[#475569]">Alta significancia conjunta</td>
+                      </tr>
+                      <tr>
+                        <td className="font-medium">Wald (Logit Robusto)</td>
+                        <td className="font-mono text-xs">Chi2({diagnosticos.wald_test_logit.df}) = {diagnosticos.wald_test_logit.stat}</td>
+                        <td className="text-right">&lt; 0,0001</td>
+                        <td className="text-xs text-[#475569]">Confirma relevancia conjunta</td>
+                      </tr>
+                      <tr>
+                        <td className="font-medium">Breusch-Pagan (MPL)</td>
+                        <td className="font-mono text-xs">LM = {diagnosticos.breusch_pagan.lm}</td>
+                        <td className="text-right">&lt; 0,0001</td>
+                        <td className="text-xs text-[#475569]">Heterocedasticidad intrínseca en MPL</td>
+                      </tr>
+                      <tr>
+                        <td className="font-medium">Prueba de White (MPL)</td>
+                        <td className="font-mono text-xs">LM = {diagnosticos.white.lm}</td>
+                        <td className="text-right">&lt; 0,0001</td>
+                        <td className="text-xs text-[#475569]">Justifica HC3 y modelos Logit/Probit</td>
+                      </tr>
+                      <tr>
+                        <td className="font-medium">Linktest Pregibon (Logit)</td>
+                        <td className="font-mono text-xs">hatsq = {fmt(diagnosticos.linktest_logit.hatsq_coef, 4)}</td>
+                        <td className="text-right">{fmtPval(diagnosticos.linktest_logit.hatsq_p)}</td>
+                        <td className="text-xs text-[#475569]">Diagnóstico de forma funcional</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+
+              <Card className="lg:col-span-5">
+                <CardHeader
+                  title="Matriz de Confusión (Logit)"
+                  description="Comparación entre umbral estándar (0,50) y umbral óptimo Youden ante evento poco frecuente (4,4 %)"
+                  icon={ShieldCheck}
+                />
+                <div className="space-y-4 text-sm tabular-nums">
+                  <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0]">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-[#0F172A]">Umbral Estándar (0,50)</span>
+                      <Badge tone="navy">Exactitud {matriz_confusion.umbral_050.exactitud} %</Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-[#475569]">
+                      <div>VN: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_050.tn)}</strong></div>
+                      <div>FP: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_050.fp)}</strong></div>
+                      <div>FN: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_050.fn)}</strong></div>
+                      <div>VP: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_050.tp)}</strong></div>
+                    </div>
+                    <div className="text-xs text-[#475569] mt-2">
+                      Sensibilidad: {matriz_confusion.umbral_050.sensibilidad} % | Especificidad: {matriz_confusion.umbral_050.especificidad} %
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0]">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-[#0F3D5E]">Umbral Óptimo Youden ({matriz_confusion.umbral_youden.umbral})</span>
+                      <Badge tone="teal">Sens. {matriz_confusion.umbral_youden.sensibilidad} %</Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-[#475569]">
+                      <div>VN: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_youden.tn)}</strong></div>
+                      <div>FP: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_youden.fp)}</strong></div>
+                      <div>FN: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_youden.fn)}</strong></div>
+                      <div>VP: <strong className="text-[#0F172A]">{fmtInt(matriz_confusion.umbral_youden.tp)}</strong></div>
+                    </div>
+                    <div className="text-xs text-[#475569] mt-2">
+                      Exactitud: {matriz_confusion.umbral_youden.exactitud} % | Especificidad: {matriz_confusion.umbral_youden.especificidad} %
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader
+                title="Control de Endogeneidad, Acceso Efectivo y Limitaciones"
+                description="Interpretación microeconométrica rigurosa de corte transversal"
+                icon={Info}
+              />
+              <p className="text-sm text-[#0F172A] leading-relaxed">
+                Para prevenir <strong>causalidad inversa</strong>, la autopercepción actual del estado de salud (<code>P6127</code>) fue excluida del modelo principal. Adicionalmente, en un entorno de corte transversal (ECV 2025) subsisten tres consideraciones clave: (1) <em>acceso efectivo vs. riesgo biológico puro</em>: el ingreso per cápita, la zona urbana y la afiliación al régimen contributivo reflejan mayor capacidad de utilización hospitalaria cuando ocurre un evento médico; (2) <em>variables omitidas clínicas</em>: hábitos de salud no registrados en la ECV (tabaquismo, IMC, historial familiar); y (3) <em>selección adversa residual</em> en afiliación y aseguramiento voluntario (Rothschild &amp; Stiglitz, 1976).
+              </p>
+            </Card>
+          </div>
+        )}
+
+        {/* VISTA 5: SIMULADOR INTERACTIVO */}
+        {activeTab === "simulador" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <Card className="lg:col-span-7">
+              <CardHeader
+                title="Simulador de Probabilidad Predicha e Índice de Riesgo"
+                description="Ajuste el perfil del asegurado para calcular P(Hospitalizado = 1 | X) en Logit, Probit y MPL"
+                icon={SlidersHorizontal}
+              />
+
+              <div className="flex flex-wrap gap-2 mb-5">
+                <button
+                  type="button"
+                  onClick={() => setSim({ edad: 24, mujer: 0, enfermedad_cronica: 0, nivel_educativo: "superior", ingreso_pc: 1500000, zona_urbana: 1, regimen: "contributivo" })}
+                  className="px-3 py-1.5 text-xs font-medium rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[#0F172A]"
+                >
+                  Perfil 1: Hombre joven sano
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSim({ edad: 27, mujer: 1, enfermedad_cronica: 0, nivel_educativo: "tecnico", ingreso_pc: 1200000, zona_urbana: 1, regimen: "contributivo" })}
+                  className="px-3 py-1.5 text-xs font-medium rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[#0F172A]"
+                >
+                  Perfil 2: Mujer edad fértil
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSim({ edad: 68, mujer: 0, enfermedad_cronica: 1, nivel_educativo: "primaria", ingreso_pc: 900000, zona_urbana: 1, regimen: "contributivo" })}
+                  className="px-3 py-1.5 text-xs font-medium rounded border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-[#0F172A]"
+                >
+                  Perfil 3: Adulto mayor con crónica
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+                <div>
+                  <label htmlFor="sim-edad" className="block font-medium text-[#0F172A] mb-1">
+                    Edad (años): <span className="font-bold text-[#0F3D5E] tabular-nums">{sim.edad}</span>
+                  </label>
+                  <input
+                    id="sim-edad"
+                    type="range"
+                    min={5}
+                    max={95}
+                    value={sim.edad}
+                    onChange={(e) => setSim({ ...sim, edad: Number(e.target.value) })}
+                    className="w-full accent-[#0F3D5E]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="sim-ingreso" className="block font-medium text-[#0F172A] mb-1">
+                    Ingreso per cápita hogar (COP): <span className="font-bold text-[#0F3D5E] tabular-nums">${fmtInt(sim.ingreso_pc)}</span>
+                  </label>
+                  <input
+                    id="sim-ingreso"
+                    type="range"
+                    min={0}
+                    max={10000000}
+                    step={100000}
+                    value={sim.ingreso_pc}
+                    onChange={(e) => setSim({ ...sim, ingreso_pc: Number(e.target.value) })}
+                    className="w-full accent-[#0F3D5E]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="sim-sexo" className="block font-medium text-[#0F172A] mb-1">Sexo al nacer</label>
+                  <select
+                    id="sim-sexo"
+                    value={sim.mujer}
+                    onChange={(e) => setSim({ ...sim, mujer: Number(e.target.value) })}
+                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 bg-white text-[#0F172A]"
+                  >
+                    <option value={0}>Hombre</option>
+                    <option value={1}>Mujer</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="sim-cronica" className="block font-medium text-[#0F172A] mb-1">Enfermedad crónica diagnosticada</label>
+                  <select
+                    id="sim-cronica"
+                    value={sim.enfermedad_cronica}
+                    onChange={(e) => setSim({ ...sim, enfermedad_cronica: Number(e.target.value) })}
+                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 bg-white text-[#0F172A]"
+                  >
+                    <option value={0}>No (sin preexistencia)</option>
+                    <option value={1}>Sí (preexistencia observable)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="sim-educ" className="block font-medium text-[#0F172A] mb-1">Nivel educativo</label>
+                  <select
+                    id="sim-educ"
+                    value={sim.nivel_educativo}
+                    onChange={(e) => setSim({ ...sim, nivel_educativo: e.target.value })}
+                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 bg-white text-[#0F172A]"
+                  >
+                    <option value="primaria">Primaria o menos (Base)</option>
+                    <option value="secundaria">Secundaria / Media</option>
+                    <option value="tecnico">Técnico / Tecnólogo</option>
+                    <option value="superior">Universitario / Posgrado</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="sim-regimen" className="block font-medium text-[#0F172A] mb-1">Régimen de salud</label>
+                  <select
+                    id="sim-regimen"
+                    value={sim.regimen}
+                    onChange={(e) => setSim({ ...sim, regimen: e.target.value })}
+                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 bg-white text-[#0F172A]"
+                  >
+                    <option value="contributivo">Contributivo (Base)</option>
+                    <option value="especial">Especial</option>
+                    <option value="subsidiado">Subsidiado</option>
+                    <option value="sin_afiliacion">Sin afiliación</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="sim-zona" className="block font-medium text-[#0F172A] mb-1">Zona geográfica</label>
+                  <select
+                    id="sim-zona"
+                    value={sim.zona_urbana}
+                    onChange={(e) => setSim({ ...sim, zona_urbana: Number(e.target.value) })}
+                    className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 bg-white text-[#0F172A]"
+                  >
+                    <option value={1}>Cabecera / Urbana</option>
+                    <option value={0}>Centros poblados y rural disperso</option>
+                  </select>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="lg:col-span-5 flex flex-col justify-between">
+              <div>
+                <CardHeader
+                  title="Probabilidad Predicha de Hospitalización"
+                  description="Estimación anual para asignación actuarial de índice de riesgo"
+                  icon={Activity}
+                />
+                <div className="p-5 rounded-lg bg-slate-50 border border-[#E2E8F0] text-center tabular-nums">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                    Modelo Logit (Principal)
+                  </div>
+                  <div className="text-4xl font-bold text-[#0F3D5E] mt-1">
+                    {simResult.pLogit.toFixed(2)} %
+                  </div>
+                  <div className="mt-2">
+                    <Badge tone={simResult.indiceRiesgo >= 1.5 ? "crimson" : simResult.indiceRiesgo >= 1.0 ? "amber" : "teal"}>
+                      Índice de riesgo relativo: {simResult.indiceRiesgo.toFixed(2)}x (media nacional = {simResult.tasaBase} %)
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mt-4 text-center tabular-nums">
+                  <div className="p-3.5 rounded-md border border-[#E2E8F0] bg-white">
+                    <div className="text-xs text-[#475569] font-medium">Modelo Probit</div>
+                    <div className="text-xl font-bold text-[#0F766E] mt-1">{simResult.pProbit.toFixed(2)} %</div>
+                  </div>
+                  <div className="p-3.5 rounded-md border border-[#E2E8F0] bg-white">
+                    <div className="text-xs text-[#475569] font-medium">MPL (Lineal)</div>
+                    <div className="text-xl font-bold text-[#0F172A] mt-1">{simResult.pMpl.toFixed(2)} %</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <div className="h-[190px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={[
+                        { modelo: "Logit", prob: Number(simResult.pLogit.toFixed(2)) },
+                        { modelo: "Probit", prob: Number(simResult.pProbit.toFixed(2)) },
+                        { modelo: "MPL", prob: Number(simResult.pMpl.toFixed(2)) },
+                      ]}
+                      margin={{ top: 10, right: 15, left: 0, bottom: 5 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="modelo" tick={{ fontSize: 12, fill: "#0F172A" }} />
+                      <YAxis unit="%" tick={{ fontSize: 12, fill: "#475569" }} />
+                      <Tooltip formatter={(v) => [`${v} %`, "Probabilidad"]} />
+                      <Bar dataKey="prob" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                        <Cell fill="#0F3D5E" />
+                        <Cell fill="#0F766E" />
+                        <Cell fill="#64748B" />
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <ChartSource />
+              </div>
+            </Card>
+          </div>
+        )}
+      </main>
+
+      <footer className="bg-white border-t border-[#E2E8F0] mt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center text-xs text-[#475569] gap-2">
+          <span>Autores: Lauren Nicolle Camargo Tuiran, Aaron Espejo Gonzalez y Neider David Morales Molina</span>
+          <span>Universidad Nacional de Colombia — Fuente: DANE – ECV 2025</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
