@@ -2,13 +2,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Code2,
+  Copy,
   Database,
+  Download,
   Info,
   LayoutDashboard,
   Scale,
   ShieldCheck,
   SlidersHorizontal,
+  Table2,
 } from "lucide-react";
 import {
   Bar,
@@ -28,6 +33,7 @@ import {
   YAxis,
 } from "recharts";
 import DATA from "./data/resultados_modelo.json";
+import EXTRA from "./data/muestra_base_y_codigo.json";
 import escudoUnal from "./assets/escudo_unal_blanco.png";
 import { Badge, Card, CardHeader, ChartSource, KpiCard } from "./components/ui.jsx";
 
@@ -81,11 +87,15 @@ const TABS = [
   { id: "modelos", label: "MPL vs. Logit vs. Probit", icon: Scale },
   { id: "diagnosticos", label: "Diagnósticos (3.11)", icon: ShieldCheck },
   { id: "simulador", label: "Simulador de Riesgo", icon: SlidersHorizontal },
+  { id: "base", label: "Base de Datos", icon: Table2 },
+  { id: "codigo", label: "Código Python", icon: Code2 },
 ];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("resumen");
   const [modelView, setModelView] = useState("coefs");
+  const [activeCodeBlock, setActiveCodeBlock] = useState(1);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [winW, setWinW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
 
   useEffect(() => {
@@ -95,6 +105,41 @@ export default function App() {
   }, []);
 
   const isCompact = winW < 640;
+
+  const fullPythonScript = useMemo(() => {
+    const header = [
+      "# Trabajo Final Econometria I - DANE ECV 2025 (Modelos MPL, Logit y Probit)",
+      "# Autores: Lauren Nicolle Camargo Tuiran, Aaron Espejo Gonzalez y Neider David Morales Molina",
+      "# Universidad Nacional de Colombia",
+      "",
+    ].join("\n");
+    return (
+      header +
+      EXTRA.codigo.bloques
+        .map((b) => `# ============================================================\n# ${b.titulo}\n# ============================================================\n${b.codigo}`)
+        .join("\n\n")
+    );
+  }, []);
+
+  const handleDownloadPy = () => {
+    const blob = new Blob([fullPythonScript], { type: "text/x-python;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Trabajo_Final_Econometria_ECV2025.py";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyBlock = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 1800);
+    } catch {}
+  };
 
   // Estado del simulador interactivo
   const [sim, setSim] = useState({
@@ -1074,6 +1119,132 @@ export default function App() {
                 </div>
                 <ChartSource />
               </div>
+            </Card>
+          </div>
+        )}
+
+        {/* VISTA 6: BASE DE DATOS FINAL */}
+        {activeTab === "base" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <KpiCard label="Total Observaciones" value={fmtInt(EXTRA.base.total_filas)} sub="Corte transversal DANE ECV 2025 (5+ años)" accent="navy" />
+              <KpiCard label="Columnas Finales" value={`${EXTRA.base.total_columnas}`} sub="3 llaves + Y (hospitalizado) + 13 explicativas" accent="teal" />
+              <KpiCard label="Valores Faltantes (NaN)" value="0" sub="Base 100 % depurada y auditada" accent="navy" />
+              <KpiCard label="Vista Previa en Pantalla" value={`${EXTRA.base.muestra_filas} filas`} sub="Primeros registros reales del archivo Excel" accent="amber" />
+            </div>
+
+            <Card>
+              <CardHeader
+                title="Base de Datos Final Depurada (Base_Depurada_ECV2025.xlsx)"
+                description={`Previsualización de las primeras ${EXTRA.base.muestra_filas} observaciones reales de las ${fmtInt(EXTRA.base.total_filas)} incluidas en las estimaciones.`}
+                icon={Table2}
+                right={
+                  <a
+                    href={EXTRA.base.url_descarga}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#0F3D5E] hover:bg-[#0B2D45] text-white transition-colors"
+                  >
+                    <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Descargar Excel (.xlsx)</span>
+                  </a>
+                }
+              />
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Previsualización de las primeras 25 filas de la base de datos depurada">
+                <table className="academic-table tabular-nums">
+                  <thead>
+                    <tr>
+                      <th className="text-right">#</th>
+                      {EXTRA.base.columnas.map((col) => (
+                        <th key={col} className="text-right font-mono text-xs">{col}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {EXTRA.base.filas.map((row, idx) => (
+                      <tr key={`${row.DIRECTORIO}-${row.SECUENCIA_P}-${row.ORDEN}`}>
+                        <td className="text-right text-[#475569]">{idx + 1}</td>
+                        {EXTRA.base.columnas.map((col) => (
+                          <td key={col} className="text-right">{row[col]}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ChartSource />
+            </Card>
+          </div>
+        )}
+
+        {/* VISTA 7: CÓDIGO PYTHON Y DESCARGA */}
+        {activeTab === "codigo" && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader
+                title="Código Python Reproducible (Trabajo_Final_Econometria_ECV2025.ipynb)"
+                description="Previsualización por módulos del código ejecutado en Python (statsmodels, scikit-learn, pandas) y descarga directa del notebook o script."
+                icon={Code2}
+                right={
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={EXTRA.codigo.url_descarga_ipynb}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-[#0F3D5E] hover:bg-[#0B2D45] text-white transition-colors"
+                    >
+                      <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Descargar Notebook (.ipynb)</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPy}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold border border-[#0F3D5E] bg-white hover:bg-slate-50 text-[#0F3D5E] transition-colors"
+                    >
+                      <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Descargar Script (.py)</span>
+                    </button>
+                  </div>
+                }
+              />
+
+              <div className="flex flex-wrap gap-2 mb-4">
+                {EXTRA.codigo.bloques.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setActiveCodeBlock(b.id)}
+                    className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${
+                      activeCodeBlock === b.id
+                        ? "bg-[#0F3D5E] text-white border-[#0F3D5E]"
+                        : "bg-slate-50 text-[#0F172A] border-[#CBD5E1] hover:bg-slate-100"
+                    }`}
+                  >
+                    Bloque {b.id}
+                  </button>
+                ))}
+              </div>
+
+              {EXTRA.codigo.bloques
+                .filter((b) => b.id === activeCodeBlock)
+                .map((b) => (
+                  <div key={b.id} className="space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-[#0F172A]">{b.titulo}</h3>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyBlock(b.codigo)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-[#CBD5E1] bg-white hover:bg-slate-100 text-[#0F172A] self-start sm:self-auto"
+                      >
+                        {copiedCode ? <Check className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
+                        <span>{copiedCode ? "Copiado" : "Copiar bloque"}</span>
+                      </button>
+                    </div>
+                    <div className="rounded-lg bg-[#0F172A] text-slate-100 p-4 overflow-x-auto max-h-[520px] overflow-y-auto" tabIndex={0} role="region" aria-label={`Código Python: ${b.titulo}`}>
+                      <pre className="text-xs leading-relaxed font-mono whitespace-pre">{b.codigo}</pre>
+                    </div>
+                  </div>
+                ))}
             </Card>
           </div>
         )}
