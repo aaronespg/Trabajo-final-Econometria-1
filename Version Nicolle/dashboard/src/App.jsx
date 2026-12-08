@@ -490,29 +490,33 @@ export default function App() {
                 />
                 <div className="space-y-3 text-sm text-[#0F172A] leading-relaxed">
                   <p>
-                    <strong>Pregunta central (3.1):</strong> ¿Qué factores demográficos, clínicos observables, socioeconómicos y de afiliación al sistema de salud determinan la probabilidad de hospitalización anual en Colombia en 2025, y cómo orientan la asignación de índices de riesgo en aseguradoras de salud (medicina prepagada y seguros de salud)?
+                    <strong>Pregunta central (3.1):</strong> ¿Qué factores demográficos, clínicos observables, laborales, socioeconómicos y de afiliación al sistema de salud determinan la probabilidad anual de hospitalización en adultos colombianos en 2025, y cómo orientan la clasificación actuarial del riesgo en seguros de salud?
                   </p>
                   <p className="text-[#475569]">
-                    Siguiendo a <strong>Arrow (1963)</strong>, la incertidumbre inherente a la siniestralidad médica explica la demanda de aseguramiento; sin embargo, como advierten <strong>Akerlof (1970)</strong> y <strong>Rothschild y Stiglitz (1976)</strong>, la asimetría de información genera selección adversa que exige mecanismos de clasificación de riesgo observables (<em>screening</em>) mediante edad, sexo y preexistencias crónicas.
+                    Siguiendo el modelo de demanda de salud de <strong>Grossman (1972)</strong>, el enfoque conductual de <strong>Andersen (1995)</strong> y la economía de seguros bajo información asimétrica (<strong>Arrow, 1963; Akerlof, 1970; Rothschild &amp; Stiglitz, 1976</strong>), se estima el riesgo hospitalario sobre <strong>{fmtInt(meta.n_final)} adultos</strong> con errores agrupados por hogar.
                   </p>
                   <div className="p-4 rounded-md bg-slate-50 border border-[#E2E8F0] space-y-1.5">
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#0F3D5E]">
-                      Hallazgos Empíricos Principales (AME Logit)
+                      Hallazgos Empíricos Principales (AME Logit — Versión Nicolle)
                     </div>
                     <ul className="list-disc pl-5 space-y-1 text-sm text-[#0F172A] tabular-nums">
                       <li>
-                        <strong>Enfermedad crónica:</strong> aumenta la probabilidad de hospitalización en{" "}
+                        <strong>Morbilidad basal (enfermedad crónica):</strong> incrementa la probabilidad de hospitalización en{" "}
                         <strong className="text-[#991B1B]">
                           +{(ameMapL.enfermedad_cronica.dydx * 100).toFixed(2)} pp
                         </strong>{" "}
-                        (OR = {fmt(orMap.enfermedad_cronica.or, 2)}, p &lt; 0,001).
+                        (OR = {fmt(orMap.enfermedad_cronica.or, 2)}, p &lt; 0,01), casi duplicando el riesgo promedio ({meta.tasa_hospitalizacion_pct} %).
                       </li>
                       <li>
-                        <strong>Sexo e interacción con edad:</strong> ser mujer incrementa el riesgo en edades fértiles (canal maternidad), con pendiente decreciente en la edad (<code>mujer_x_edad &lt; 0</code>, p &lt; 0,001).
+                        <strong>Condición laboral (efecto del trabajador sano):</strong> frente a quienes trabajan, la <strong>incapacidad permanente</strong> eleva el riesgo en{" "}
+                        <strong className="text-[#991B1B]">+{(ameMapL.incapacitado.dydx * 100).toFixed(2)} pp</strong>{" "}
+                        y la <strong>inactividad laboral</strong> en{" "}
+                        <strong className="text-[#991B1B]">+{(ameMapL.inactivo.dydx * 100).toFixed(2)} pp</strong> (p &lt; 0,01).
                       </li>
                       <li>
-                        <strong>Acceso efectivo vs. riesgo biológico:</strong> no tener afiliación reduce la hospitalización observada en{" "}
-                        <strong>{(ameMapL.sin_afiliacion.dydx * 100).toFixed(2)} pp</strong> frente al régimen contributivo, evidenciando barreras de acceso efectivo más que menor riesgo biológico puro.
+                        <strong>Brechas de aseguramiento y acceso efectivo:</strong> frente al Régimen Contributivo, <strong>no tener afiliación</strong> reduce la hospitalización observada en{" "}
+                        <strong>{(ameMapL.sin_afiliacion.dydx * 100).toFixed(2)} pp</strong> y el <strong>Régimen Subsidiado</strong> en{" "}
+                        <strong>{(ameMapL.regimen_subsidiado.dydx * 100).toFixed(2)} pp</strong> (p &lt; 0,01), mientras el ingreso per cápita no es estadísticamente significativo.
                       </li>
                     </ul>
                   </div>
@@ -1022,7 +1026,7 @@ export default function App() {
                         <td className="font-medium">Prueba de White (MPL)</td>
                         <td className="font-mono text-xs">LM = {diagnosticos.white.lm}</td>
                         <td className="text-right">&lt; 0,0001</td>
-                        <td className="text-xs text-[#475569]">Justifica HC3 y modelos Logit/Probit</td>
+                        <td className="text-xs text-[#475569]">Justifica errores agrupados por hogar y Logit/Probit</td>
                       </tr>
                       <tr>
                         <td className="font-medium">Linktest Pregibon (Logit)</td>
@@ -1084,7 +1088,7 @@ export default function App() {
                 icon={Info}
               />
               <p className="text-sm text-[#0F172A] leading-relaxed">
-                Para prevenir <strong>causalidad inversa</strong>, la autopercepción actual del estado de salud (<code>P6127</code>) fue excluida del modelo principal. Adicionalmente, en un entorno de corte transversal (ECV 2025) subsisten tres consideraciones clave: (1) <em>acceso efectivo vs. riesgo biológico puro</em>: el ingreso per cápita, la zona urbana y la afiliación al régimen contributivo reflejan mayor capacidad de utilización hospitalaria cuando ocurre un evento médico; (2) <em>variables omitidas clínicas</em>: hábitos de salud no registrados en la ECV (tabaquismo, IMC, historial familiar); y (3) <em>selección adversa residual</em> en afiliación y aseguramiento voluntario (Rothschild &amp; Stiglitz, 1976).
+                Para prevenir <strong>causalidad inversa</strong>, la autopercepción actual del estado de salud (<code>P6127</code>) fue excluida del modelo principal. Adicionalmente, en el corte transversal de adultos (<code>N = {fmtInt(meta.n_final)}</code>, prevalencia <code>{meta.tasa_hospitalizacion_pct} %</code>) subsisten cuatro cautelas clave señaladas en la Versión Nicolle: (1) <em>variables omitidas</em> como hábitos de vida (tabaquismo, sedentarismo, dieta), severidad clínica y oferta hospitalaria municipal; (2) <em>simultaneidad potencial</em> en <code>incapacitado</code>, <code>inactivo</code> o <code>ln_ingreso</code> tras una hospitalización grave; (3) <em>selección adversa y barreras de acceso</em> entre afiliados contributivos frente a subsidiados y no afiliados; y (4) <em>baja prevalencia del evento</em>, que explica el R² reducido del MPL (<code>{fmt(modelos.mpl.r2, 4)}</code>) y su <code>{modelos.mpl.pct_fuera_01} %</code> de predicciones negativas fuera de <code>[0, 1]</code>, confirmando la superioridad de <strong>Logit y Probit</strong>.
               </p>
             </Card>
           </div>
