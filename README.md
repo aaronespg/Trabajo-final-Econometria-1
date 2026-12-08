@@ -1,17 +1,15 @@
-# Trabajo Final — Econometría I (DANE ECV 2025)
+# Trabajo Final Econometría I — Riesgo de Siniestralidad Médica en Colombia (DANE – ECV 2025)
 
-**Tema:** Determinantes del riesgo de siniestralidad médica (hospitalización últimos 12 meses) y su relación con la asignación de índices de riesgo en aseguradoras de salud en Colombia.
+**Universidad Nacional de Colombia — Econometría I**
+**Autores:** Lauren Nicolle Camargo Tuiran, Aaron Espejo Gonzalez y Neider David Morales Molina
 
-**Autores:**
-- Lauren Nicolle Camargo Tuiran
-- Aaron Espejo Gonzalez
-- Neider David Morales Molina
+## Portales Web en Vivo (GitHub Pages)
+- **Selector Principal:** https://aaronespg.github.io/Trabajo-final-Econometria-1/
+- **Dashboard `(Versión Nicolle)`:** https://aaronespg.github.io/Trabajo-final-Econometria-1/Version%20Nicolle/
+- **Dashboard `(Versión Aaron)`:** https://aaronespg.github.io/Trabajo-final-Econometria-1/Version%20Aaron/
 
-**Institución:** Universidad Nacional de Colombia — Econometría I  
-**Fuente de datos:** DANE — Encuesta Nacional de Calidad de Vida (ECV 2025), $N = 220,378$ personas (5+ años).
-
-## Archivos incluidos
-- `Dashboard_Trabajo_Final_Econometria.html` (y copia `index.html` para GitHub Pages): Plataforma interactiva autocontenida (React + Tailwind + Recharts).
-- `Trabajo_Final_Econometria_ECV2025.ipynb`: Notebook reproducible con limpieza, EDA, estimación MPL (HC3), Logit (HC1), Probit (HC1), AME, Odds Ratios y diagnósticos (3.1–3.12).
-- `Base de Datos de Variables.xlsx`: Base de datos depurada con las 17 columnas finales del modelo (0 `NaN`).
-- `Informe_Final_Econometria_I.docx`: Informe académico final (<= 10 páginas, formato APA).
+## Estructura del Repositorio
+| Carpeta | Muestra ($N$) | Módulos ECV | Especificación | Entregables |
+| :--- | :---: | :---: | :--- | :--- |
+| `Version Nicolle/` | `168,565` (adultos 18–86) | 6 módulos (incl. Fuerza de trabajo) | 16 regresores, errores agrupados por hogar (`cluster`) | `Base de Datos de Variables.xlsx`, Notebook `.ipynb`, Informe `.docx`, Dashboard HTML (8 pestañas) |
+| `Version Aaron/` | `220,378` (5+ años) | 5 módulos | 13 regresores, errores robustos `HC3`/`HC1` | `Base de Datos de Variables.xlsx`, Notebook `.ipynb`, Informe `.docx`, Dashboard HTML (8 pestañas) |

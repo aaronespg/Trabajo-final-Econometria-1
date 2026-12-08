@@ -1,19 +1,33 @@
-# Datos crudos pesados del DANE (>100 MB, prohibido subir a GitHub)
+# Datos crudos pesados del DANE y respaldos
 Encuesta nacional de calidad de vida/
-datos_crudos/
+**/Encuesta nacional de calidad de vida/
+microdatos_ecv_crudos/
+**/microdatos_ecv_crudos/
+*.csv
+*.zip
+*.rar
 
-# Herramientas internas, Node portable y caches
-_proyecto_herramientas/
+# Dependencias y caches
+node_modules/
+**/node_modules/
+dist/
+**/dist/
 .pytest_cache/
+**/.pytest_cache/
 .ruff_cache/
+**/.ruff_cache/
 __pycache__/
+**/__pycache__/
 *.pyc
-dashboard/node_modules/
-dashboard/dist/
-dashboard/abrir_dashboard.bat
-dashboard/index_dev.html
 
-# Documentos guía del curso e imagen cruda original
+# Herramientas internas de desarrollo y auditoria
+_proyecto_herramientas/
+**/_proyecto_herramientas/
+
+# Documentos guia de clase locales en raiz
 Ejercicio aplicado Econometría I.pdf
 Pasos para el análisis empírico 2026-2.docx
 csm_escudo_unal_2015-02_b7cf925689.jpg
+~$*.docx
+~$*.xlsx
+debug.log

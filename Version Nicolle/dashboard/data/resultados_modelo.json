@@ -1,0 +1,2112 @@
+{
+  "meta": {
+    "titulo": "Determinantes del Riesgo de Siniestralidad Médica en Colombia (DANE – ECV 2025)",
+    "subtitulo": "(Versión Nicolle)",
+    "fuente": "DANE — Encuesta Nacional de Calidad de Vida (ECV 2025)",
+    "variable_dependiente": "hospitalizacion",
+    "codigo_y_dane": "P3188",
+    "n_salud_total": 235350,
+    "n_sin_nulos_dane": 234507,
+    "n_filtro_edad": 169482,
+    "n_final": 168565,
+    "n_y1": 1047,
+    "n_y0": 167518,
+    "tasa_hospitalizacion_pct": 0.62,
+    "n_percapita_cero": 1082,
+    "tipo_errores": "Errores estándar robustos agrupados por hogar (cluster: DIRECTORIO + SECUENCIA_P)"
+  },
+  "limpieza": {
+    "duplicados_llaves": 0,
+    "nulos_finales": 0
+  },
+  "outliers": [
+    {
+      "variable": "edad",
+      "min": 18.0,
+      "p1": 18.0,
+      "mediana": 44.0,
+      "p99": 83.0,
+      "max": 86.0,
+      "n_outliers_iqr": 0,
+      "pct_outliers_iqr": 0.0,
+      "n_fuera_p1_p99": 1580
+    },
+    {
+      "variable": "ln_ingreso",
+      "min": 0.0,
+      "p1": 10.4143,
+      "mediana": 13.4225,
+      "p99": 15.6472,
+      "max": 16.1181,
+      "n_outliers_iqr": 4319,
+      "pct_outliers_iqr": 2.56,
+      "n_fuera_p1_p99": 3334
+    }
+  ],
+  "descriptivas": [
+    {
+      "variable": "hospitalizacion",
+      "etiqueta": "Hospitalización últimos 12 meses (Y)",
+      "media": 0.0062,
+      "desv_est": 0.0786,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 1.0,
+      "media_y0": 0.0,
+      "prueba": "--",
+      "p_valor": null
+    },
+    {
+      "variable": "edad",
+      "etiqueta": "Edad (años)",
+      "media": 45.3107,
+      "desv_est": 17.4258,
+      "min": 18.0,
+      "mediana": 44.0,
+      "max": 86.0,
+      "media_y1": 51.5778,
+      "media_y0": 45.2715,
+      "prueba": "Welch t",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "edad_cuadrado",
+      "etiqueta": "Edad al cuadrado",
+      "media": 2356.7156,
+      "desv_est": 1693.4086,
+      "min": 324.0,
+      "mediana": 1936.0,
+      "max": 7396.0,
+      "media_y1": 2979.7287,
+      "media_y0": 2352.8217,
+      "prueba": "Welch t",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "mujer",
+      "etiqueta": "Sexo: Mujer (1 = Sí)",
+      "media": 0.5287,
+      "desv_est": 0.4992,
+      "min": 0.0,
+      "mediana": 1.0,
+      "max": 1.0,
+      "media_y1": 0.6008,
+      "media_y0": 0.5283,
+      "prueba": "Chi2",
+      "p_valor": 3e-06
+    },
+    {
+      "variable": "mujer_x_edad",
+      "etiqueta": "Interacción: Mujer x Edad",
+      "media": 23.8567,
+      "desv_est": 25.8042,
+      "min": 0.0,
+      "mediana": 20.0,
+      "max": 86.0,
+      "media_y1": 30.2025,
+      "media_y0": 23.817,
+      "prueba": "Welch t",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "educ_secundaria_media",
+      "etiqueta": "Educación: Secundaria / Media",
+      "media": 0.3988,
+      "desv_est": 0.4897,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.3677,
+      "media_y0": 0.399,
+      "prueba": "Chi2",
+      "p_valor": 0.042549
+    },
+    {
+      "variable": "educ_tecnico_tecnologo",
+      "etiqueta": "Educación: Técnico / Tecnólogo",
+      "media": 0.0885,
+      "desv_est": 0.284,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.1175,
+      "media_y0": 0.0883,
+      "prueba": "Chi2",
+      "p_valor": 0.001101
+    },
+    {
+      "variable": "educ_superior",
+      "etiqueta": "Educación: Superior (Univ./Posg.)",
+      "media": 0.0883,
+      "desv_est": 0.2838,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.1633,
+      "media_y0": 0.0879,
+      "prueba": "Chi2",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "regimen_subsidiado",
+      "etiqueta": "Salud: Régimen Subsidiado",
+      "media": 0.6736,
+      "desv_est": 0.4689,
+      "min": 0.0,
+      "mediana": 1.0,
+      "max": 1.0,
+      "media_y1": 0.4002,
+      "media_y0": 0.6753,
+      "prueba": "Chi2",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "regimen_especial",
+      "etiqueta": "Salud: Régimen Especial",
+      "media": 0.0201,
+      "desv_est": 0.1402,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.0325,
+      "media_y0": 0.02,
+      "prueba": "Chi2",
+      "p_valor": 0.00574
+    },
+    {
+      "variable": "sin_afiliacion",
+      "etiqueta": "Salud: Sin afiliación",
+      "media": 0.0269,
+      "desv_est": 0.1619,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.0086,
+      "media_y0": 0.027,
+      "prueba": "Chi2",
+      "p_valor": 0.000342
+    },
+    {
+      "variable": "urbano",
+      "etiqueta": "Zona urbana (1 = Cabecera)",
+      "media": 0.5078,
+      "desv_est": 0.4999,
+      "min": 0.0,
+      "mediana": 1.0,
+      "max": 1.0,
+      "media_y1": 0.6332,
+      "media_y0": 0.507,
+      "prueba": "Chi2",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "ln_ingreso",
+      "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+      "media": 13.3445,
+      "desv_est": 1.4139,
+      "min": 0.0,
+      "mediana": 13.4225,
+      "max": 16.1181,
+      "media_y1": 13.6938,
+      "media_y0": 13.3423,
+      "prueba": "Welch t",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "desocupado",
+      "etiqueta": "Actividad: Desocupado",
+      "media": 0.0311,
+      "desv_est": 0.1735,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.021,
+      "media_y0": 0.0311,
+      "prueba": "Chi2",
+      "p_valor": 0.073004
+    },
+    {
+      "variable": "incapacitado",
+      "etiqueta": "Actividad: Incapacitado permanente",
+      "media": 0.0146,
+      "desv_est": 0.1201,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.0334,
+      "media_y0": 0.0145,
+      "prueba": "Chi2",
+      "p_valor": 1e-06
+    },
+    {
+      "variable": "inactivo",
+      "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+      "media": 0.405,
+      "desv_est": 0.4909,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.5205,
+      "media_y0": 0.4043,
+      "prueba": "Chi2",
+      "p_valor": 0.0
+    },
+    {
+      "variable": "enfermedad_cronica",
+      "etiqueta": "Enfermedad crónica diagnosticada",
+      "media": 0.1414,
+      "desv_est": 0.3485,
+      "min": 0.0,
+      "mediana": 0.0,
+      "max": 1.0,
+      "media_y1": 0.3133,
+      "media_y0": 0.1404,
+      "prueba": "Chi2",
+      "p_valor": 0.0
+    }
+  ],
+  "eda_graficos": {
+    "perfil_edad_sexo": [
+      {
+        "grupo": "18-24",
+        "hombres": 0.4,
+        "mujeres": 0.4
+      },
+      {
+        "grupo": "25-34",
+        "hombres": 0.26,
+        "mujeres": 0.52
+      },
+      {
+        "grupo": "35-44",
+        "hombres": 0.36,
+        "mujeres": 0.66
+      },
+      {
+        "grupo": "45-54",
+        "hombres": 0.45,
+        "mujeres": 0.76
+      },
+      {
+        "grupo": "55-64",
+        "hombres": 0.61,
+        "mujeres": 0.88
+      },
+      {
+        "grupo": "65-74",
+        "hombres": 1.09,
+        "mujeres": 0.95
+      },
+      {
+        "grupo": "75-86",
+        "hombres": 1.1,
+        "mujeres": 1.16
+      }
+    ],
+    "por_cronica_y_regimen": [
+      {
+        "categoria": "Sin crónica",
+        "tasa": 0.5
+      },
+      {
+        "categoria": "Con crónica",
+        "tasa": 1.38
+      },
+      {
+        "categoria": "Contributivo",
+        "tasa": 1.24
+      },
+      {
+        "categoria": "Especial",
+        "tasa": 1.01
+      },
+      {
+        "categoria": "Subsidiado",
+        "tasa": 0.37
+      },
+      {
+        "categoria": "Sin afil.",
+        "tasa": 0.2
+      }
+    ]
+  },
+  "modelos": {
+    "mpl": {
+      "nombre": "MPL (MCO Clúster Hogar)",
+      "coeficientes": {
+        "const": {
+          "etiqueta": "Constante (Intercepto)",
+          "coef": -8.4e-05,
+          "se_rob": 0.002924,
+          "stat": -0.0286,
+          "p_valor": 0.977216,
+          "stars": ""
+        },
+        "mujer": {
+          "etiqueta": "Mujer (1 = Sí)",
+          "coef": 0.001703,
+          "se_rob": 0.001022,
+          "stat": 1.6658,
+          "p_valor": 0.095747,
+          "stars": "*"
+        },
+        "edad": {
+          "etiqueta": "Edad (años)",
+          "coef": 6.1e-05,
+          "se_rob": 6.7e-05,
+          "stat": 0.9179,
+          "p_valor": 0.358653,
+          "stars": ""
+        },
+        "mujer_x_edad": {
+          "etiqueta": "Interacción: Mujer x Edad",
+          "coef": -3.6e-05,
+          "se_rob": 2.3e-05,
+          "stat": -1.5538,
+          "p_valor": 0.120222,
+          "stars": ""
+        },
+        "edad_cuadrado": {
+          "etiqueta": "Edad al cuadrado",
+          "coef": 0.0,
+          "se_rob": 1e-06,
+          "stat": 0.4911,
+          "p_valor": 0.623375,
+          "stars": ""
+        },
+        "educ_secundaria_media": {
+          "etiqueta": "Educación: Secundaria / Media",
+          "coef": 0.00184,
+          "se_rob": 0.000453,
+          "stat": 4.0613,
+          "p_valor": 4.9e-05,
+          "stars": "***"
+        },
+        "educ_tecnico_tecnologo": {
+          "etiqueta": "Educación: Técnico / Tecnólogo",
+          "coef": 0.002068,
+          "se_rob": 0.000871,
+          "stat": 2.3752,
+          "p_valor": 0.017541,
+          "stars": "**"
+        },
+        "educ_superior": {
+          "etiqueta": "Educación: Superior (Univ./Posg.)",
+          "coef": 0.003117,
+          "se_rob": 0.001071,
+          "stat": 2.9097,
+          "p_valor": 0.003617,
+          "stars": "***"
+        },
+        "regimen_subsidiado": {
+          "etiqueta": "Salud: Régimen Subsidiado",
+          "coef": -0.007906,
+          "se_rob": 0.000638,
+          "stat": -12.3899,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "regimen_especial": {
+          "etiqueta": "Salud: Régimen Especial",
+          "coef": -0.003927,
+          "se_rob": 0.001794,
+          "stat": -2.1887,
+          "p_valor": 0.028622,
+          "stars": "**"
+        },
+        "sin_afiliacion": {
+          "etiqueta": "Salud: Sin afiliación",
+          "coef": -0.008336,
+          "se_rob": 0.000871,
+          "stat": -9.569,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "urbano": {
+          "etiqueta": "Zona urbana (1 = Cabecera)",
+          "coef": 0.000678,
+          "se_rob": 0.000425,
+          "stat": 1.5936,
+          "p_valor": 0.111033,
+          "stars": ""
+        },
+        "ln_ingreso": {
+          "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+          "coef": 0.000315,
+          "se_rob": 0.000179,
+          "stat": 1.765,
+          "p_valor": 0.077561,
+          "stars": "*"
+        },
+        "desocupado": {
+          "etiqueta": "Actividad: Desocupado",
+          "coef": 0.001577,
+          "se_rob": 0.000942,
+          "stat": 1.6749,
+          "p_valor": 0.093951,
+          "stars": "*"
+        },
+        "incapacitado": {
+          "etiqueta": "Actividad: Incapacitado permanente",
+          "coef": 0.007151,
+          "se_rob": 0.002438,
+          "stat": 2.9337,
+          "p_valor": 0.00335,
+          "stars": "***"
+        },
+        "inactivo": {
+          "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+          "coef": 0.003465,
+          "se_rob": 0.000541,
+          "stat": 6.4079,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "enfermedad_cronica": {
+          "etiqueta": "Enfermedad crónica diagnosticada",
+          "coef": 0.006848,
+          "se_rob": 0.000843,
+          "stat": 8.1256,
+          "p_valor": 0.0,
+          "stars": "***"
+        }
+      },
+      "r2": 0.0049,
+      "r2_adj": 0.0048,
+      "f_stat": 25.18,
+      "f_pvalue": 1.4349886507348969e-75,
+      "aic": -380026.17,
+      "bic": -379855.57,
+      "pred_fuera_01": 13991,
+      "pct_fuera_01": 8.3
+    },
+    "logit": {
+      "nombre": "Logit (MLE Clúster Hogar)",
+      "coeficientes": {
+        "const": {
+          "etiqueta": "Constante (Intercepto)",
+          "coef": -6.791623,
+          "se_rob": 0.565153,
+          "stat": -12.0173,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "mujer": {
+          "etiqueta": "Mujer (1 = Sí)",
+          "coef": 0.578456,
+          "se_rob": 0.206267,
+          "stat": 2.8044,
+          "p_valor": 0.005041,
+          "stars": "***"
+        },
+        "edad": {
+          "etiqueta": "Edad (años)",
+          "coef": 0.026163,
+          "se_rob": 0.011459,
+          "stat": 2.2833,
+          "p_valor": 0.022415,
+          "stars": "**"
+        },
+        "mujer_x_edad": {
+          "etiqueta": "Interacción: Mujer x Edad",
+          "coef": -0.009538,
+          "se_rob": 0.003609,
+          "stat": -2.6428,
+          "p_valor": 0.008221,
+          "stars": "***"
+        },
+        "edad_cuadrado": {
+          "etiqueta": "Edad al cuadrado",
+          "coef": -0.000105,
+          "se_rob": 0.000107,
+          "stat": -0.9844,
+          "p_valor": 0.324934,
+          "stars": ""
+        },
+        "educ_secundaria_media": {
+          "etiqueta": "Educación: Secundaria / Media",
+          "coef": 0.203109,
+          "se_rob": 0.081301,
+          "stat": 2.4982,
+          "p_valor": 0.012481,
+          "stars": "**"
+        },
+        "educ_tecnico_tecnologo": {
+          "etiqueta": "Educación: Técnico / Tecnólogo",
+          "coef": 0.284296,
+          "se_rob": 0.119632,
+          "stat": 2.3764,
+          "p_valor": 0.017481,
+          "stars": "**"
+        },
+        "educ_superior": {
+          "etiqueta": "Educación: Superior (Univ./Posg.)",
+          "coef": 0.359105,
+          "se_rob": 0.117061,
+          "stat": 3.0677,
+          "p_valor": 0.002157,
+          "stars": "***"
+        },
+        "regimen_subsidiado": {
+          "etiqueta": "Salud: Régimen Subsidiado",
+          "coef": -1.094342,
+          "se_rob": 0.082382,
+          "stat": -13.2837,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "regimen_especial": {
+          "etiqueta": "Salud: Régimen Especial",
+          "coef": -0.426729,
+          "se_rob": 0.178781,
+          "stat": -2.3869,
+          "p_valor": 0.016992,
+          "stars": "**"
+        },
+        "sin_afiliacion": {
+          "etiqueta": "Salud: Sin afiliación",
+          "coef": -1.495561,
+          "se_rob": 0.338725,
+          "stat": -4.4153,
+          "p_valor": 1e-05,
+          "stars": "***"
+        },
+        "urbano": {
+          "etiqueta": "Zona urbana (1 = Cabecera)",
+          "coef": 0.139099,
+          "se_rob": 0.07444,
+          "stat": 1.8686,
+          "p_valor": 0.06168,
+          "stars": "*"
+        },
+        "ln_ingreso": {
+          "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+          "coef": 0.04732,
+          "se_rob": 0.035001,
+          "stat": 1.352,
+          "p_valor": 0.176382,
+          "stars": ""
+        },
+        "desocupado": {
+          "etiqueta": "Actividad: Desocupado",
+          "coef": 0.277028,
+          "se_rob": 0.220255,
+          "stat": 1.2578,
+          "p_valor": 0.208477,
+          "stars": ""
+        },
+        "incapacitado": {
+          "etiqueta": "Actividad: Incapacitado permanente",
+          "coef": 0.852891,
+          "se_rob": 0.19348,
+          "stat": 4.4082,
+          "p_valor": 1e-05,
+          "stars": "***"
+        },
+        "inactivo": {
+          "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+          "coef": 0.504736,
+          "se_rob": 0.082577,
+          "stat": 6.1123,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "enfermedad_cronica": {
+          "etiqueta": "Enfermedad crónica diagnosticada",
+          "coef": 0.741393,
+          "se_rob": 0.08023,
+          "stat": 9.2408,
+          "p_valor": 0.0,
+          "stars": "***"
+        }
+      },
+      "pseudo_r2": 0.0565,
+      "log_lik": -6004.62,
+      "ll_null": -6363.96,
+      "aic": 12043.23,
+      "bic": 12213.83,
+      "auc": 0.7234,
+      "exactitud_05": 99.38
+    },
+    "probit": {
+      "nombre": "Probit (MLE Clúster Hogar)",
+      "coeficientes": {
+        "const": {
+          "etiqueta": "Constante (Intercepto)",
+          "coef": -3.131611,
+          "se_rob": 0.191592,
+          "stat": -16.3452,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "mujer": {
+          "etiqueta": "Mujer (1 = Sí)",
+          "coef": 0.194468,
+          "se_rob": 0.071992,
+          "stat": 2.7012,
+          "p_valor": 0.006908,
+          "stars": "***"
+        },
+        "edad": {
+          "etiqueta": "Edad (años)",
+          "coef": 0.008772,
+          "se_rob": 0.004069,
+          "stat": 2.1562,
+          "p_valor": 0.031072,
+          "stars": "**"
+        },
+        "mujer_x_edad": {
+          "etiqueta": "Interacción: Mujer x Edad",
+          "coef": -0.003343,
+          "se_rob": 0.0013,
+          "stat": -2.5723,
+          "p_valor": 0.010103,
+          "stars": "**"
+        },
+        "edad_cuadrado": {
+          "etiqueta": "Edad al cuadrado",
+          "coef": -3e-05,
+          "se_rob": 3.9e-05,
+          "stat": -0.7736,
+          "p_valor": 0.43917,
+          "stars": ""
+        },
+        "educ_secundaria_media": {
+          "etiqueta": "Educación: Secundaria / Media",
+          "coef": 0.079692,
+          "se_rob": 0.029027,
+          "stat": 2.7454,
+          "p_valor": 0.006044,
+          "stars": "***"
+        },
+        "educ_tecnico_tecnologo": {
+          "etiqueta": "Educación: Técnico / Tecnólogo",
+          "coef": 0.107809,
+          "se_rob": 0.043888,
+          "stat": 2.4565,
+          "p_valor": 0.014032,
+          "stars": "**"
+        },
+        "educ_superior": {
+          "etiqueta": "Educación: Superior (Univ./Posg.)",
+          "coef": 0.136476,
+          "se_rob": 0.04332,
+          "stat": 3.1504,
+          "p_valor": 0.00163,
+          "stars": "***"
+        },
+        "regimen_subsidiado": {
+          "etiqueta": "Salud: Régimen Subsidiado",
+          "coef": -0.389893,
+          "se_rob": 0.029048,
+          "stat": -13.4224,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "regimen_especial": {
+          "etiqueta": "Salud: Régimen Especial",
+          "coef": -0.164334,
+          "se_rob": 0.067533,
+          "stat": -2.4334,
+          "p_valor": 0.014958,
+          "stars": "**"
+        },
+        "sin_afiliacion": {
+          "etiqueta": "Salud: Sin afiliación",
+          "coef": -0.524972,
+          "se_rob": 0.107683,
+          "stat": -4.8751,
+          "p_valor": 1e-06,
+          "stars": "***"
+        },
+        "urbano": {
+          "etiqueta": "Zona urbana (1 = Cabecera)",
+          "coef": 0.056688,
+          "se_rob": 0.026298,
+          "stat": 2.1556,
+          "p_valor": 0.031116,
+          "stars": "**"
+        },
+        "ln_ingreso": {
+          "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+          "coef": 0.019009,
+          "se_rob": 0.01165,
+          "stat": 1.6317,
+          "p_valor": 0.10275,
+          "stars": ""
+        },
+        "desocupado": {
+          "etiqueta": "Actividad: Desocupado",
+          "coef": 0.106294,
+          "se_rob": 0.076538,
+          "stat": 1.3888,
+          "p_valor": 0.164902,
+          "stars": ""
+        },
+        "incapacitado": {
+          "etiqueta": "Actividad: Incapacitado permanente",
+          "coef": 0.310492,
+          "se_rob": 0.07493,
+          "stat": 4.1437,
+          "p_valor": 3.4e-05,
+          "stars": "***"
+        },
+        "inactivo": {
+          "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+          "coef": 0.186186,
+          "se_rob": 0.02964,
+          "stat": 6.2817,
+          "p_valor": 0.0,
+          "stars": "***"
+        },
+        "enfermedad_cronica": {
+          "etiqueta": "Enfermedad crónica diagnosticada",
+          "coef": 0.27888,
+          "se_rob": 0.029722,
+          "stat": 9.3829,
+          "p_valor": 0.0,
+          "stars": "***"
+        }
+      },
+      "pseudo_r2": 0.0566,
+      "log_lik": -6003.88,
+      "ll_null": -6363.96,
+      "aic": 12041.76,
+      "bic": 12212.36,
+      "auc": 0.7238,
+      "exactitud_05": 99.38
+    }
+  },
+  "ame_logit": [
+    {
+      "variable": "mujer",
+      "etiqueta": "Mujer (1 = Sí)",
+      "dydx": 0.003549,
+      "se": 0.001269,
+      "z": 2.7972,
+      "p_valor": 0.005156,
+      "ci_low": 0.001062,
+      "ci_high": 0.006036,
+      "stars": "***"
+    },
+    {
+      "variable": "edad",
+      "etiqueta": "Edad (años)",
+      "dydx": 0.000161,
+      "se": 7e-05,
+      "z": 2.2796,
+      "p_valor": 0.022629,
+      "ci_low": 2.3e-05,
+      "ci_high": 0.000299,
+      "stars": "**"
+    },
+    {
+      "variable": "mujer_x_edad",
+      "etiqueta": "Interacción: Mujer x Edad",
+      "dydx": -5.9e-05,
+      "se": 2.2e-05,
+      "z": -2.636,
+      "p_valor": 0.008389,
+      "ci_low": -0.000102,
+      "ci_high": -1.5e-05,
+      "stars": "***"
+    },
+    {
+      "variable": "edad_cuadrado",
+      "etiqueta": "Edad al cuadrado",
+      "dydx": -1e-06,
+      "se": 1e-06,
+      "z": -0.9842,
+      "p_valor": 0.324997,
+      "ci_low": -2e-06,
+      "ci_high": 1e-06,
+      "stars": ""
+    },
+    {
+      "variable": "educ_secundaria_media",
+      "etiqueta": "Educación: Secundaria / Media",
+      "dydx": 0.001246,
+      "se": 0.0005,
+      "z": 2.4902,
+      "p_valor": 0.012768,
+      "ci_low": 0.000265,
+      "ci_high": 0.002227,
+      "stars": "**"
+    },
+    {
+      "variable": "educ_tecnico_tecnologo",
+      "etiqueta": "Educación: Técnico / Tecnólogo",
+      "dydx": 0.001744,
+      "se": 0.000736,
+      "z": 2.3693,
+      "p_valor": 0.017822,
+      "ci_low": 0.000301,
+      "ci_high": 0.003187,
+      "stars": "**"
+    },
+    {
+      "variable": "educ_superior",
+      "etiqueta": "Educación: Superior (Univ./Posg.)",
+      "dydx": 0.002203,
+      "se": 0.000721,
+      "z": 3.0566,
+      "p_valor": 0.002239,
+      "ci_low": 0.00079,
+      "ci_high": 0.003616,
+      "stars": "***"
+    },
+    {
+      "variable": "regimen_subsidiado",
+      "etiqueta": "Salud: Régimen Subsidiado",
+      "dydx": -0.006714,
+      "se": 0.000548,
+      "z": -12.2606,
+      "p_valor": 0.0,
+      "ci_low": -0.007787,
+      "ci_high": -0.005641,
+      "stars": "***"
+    },
+    {
+      "variable": "regimen_especial",
+      "etiqueta": "Salud: Régimen Especial",
+      "dydx": -0.002618,
+      "se": 0.0011,
+      "z": -2.3795,
+      "p_valor": 0.017335,
+      "ci_low": -0.004774,
+      "ci_high": -0.000462,
+      "stars": "**"
+    },
+    {
+      "variable": "sin_afiliacion",
+      "etiqueta": "Salud: Sin afiliación",
+      "dydx": -0.009175,
+      "se": 0.0021,
+      "z": -4.3695,
+      "p_valor": 1.2e-05,
+      "ci_low": -0.013291,
+      "ci_high": -0.00506,
+      "stars": "***"
+    },
+    {
+      "variable": "urbano",
+      "etiqueta": "Zona urbana (1 = Cabecera)",
+      "dydx": 0.000853,
+      "se": 0.000457,
+      "z": 1.8658,
+      "p_valor": 0.062074,
+      "ci_low": -4.3e-05,
+      "ci_high": 0.00175,
+      "stars": "*"
+    },
+    {
+      "variable": "ln_ingreso",
+      "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+      "dydx": 0.00029,
+      "se": 0.000215,
+      "z": 1.3506,
+      "p_valor": 0.176835,
+      "ci_low": -0.000131,
+      "ci_high": 0.000712,
+      "stars": ""
+    },
+    {
+      "variable": "desocupado",
+      "etiqueta": "Actividad: Desocupado",
+      "dydx": 0.0017,
+      "se": 0.001353,
+      "z": 1.2565,
+      "p_valor": 0.208923,
+      "ci_low": -0.000951,
+      "ci_high": 0.004351,
+      "stars": ""
+    },
+    {
+      "variable": "incapacitado",
+      "etiqueta": "Actividad: Incapacitado permanente",
+      "dydx": 0.005233,
+      "se": 0.001197,
+      "z": 4.3716,
+      "p_valor": 1.2e-05,
+      "ci_low": 0.002887,
+      "ci_high": 0.007579,
+      "stars": "***"
+    },
+    {
+      "variable": "inactivo",
+      "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+      "dydx": 0.003097,
+      "se": 0.000517,
+      "z": 5.987,
+      "p_valor": 0.0,
+      "ci_low": 0.002083,
+      "ci_high": 0.00411,
+      "stars": "***"
+    },
+    {
+      "variable": "enfermedad_cronica",
+      "etiqueta": "Enfermedad crónica diagnosticada",
+      "dydx": 0.004549,
+      "se": 0.000513,
+      "z": 8.8734,
+      "p_valor": 0.0,
+      "ci_low": 0.003544,
+      "ci_high": 0.005553,
+      "stars": "***"
+    }
+  ],
+  "ame_probit": [
+    {
+      "variable": "mujer",
+      "etiqueta": "Mujer (1 = Sí)",
+      "dydx": 0.00326,
+      "se": 0.001209,
+      "z": 2.6971,
+      "p_valor": 0.006994,
+      "ci_low": 0.000891,
+      "ci_high": 0.005629,
+      "stars": "***"
+    },
+    {
+      "variable": "edad",
+      "etiqueta": "Edad (años)",
+      "dydx": 0.000147,
+      "se": 6.8e-05,
+      "z": 2.1541,
+      "p_valor": 0.03123,
+      "ci_low": 1.3e-05,
+      "ci_high": 0.000281,
+      "stars": "**"
+    },
+    {
+      "variable": "mujer_x_edad",
+      "etiqueta": "Interacción: Mujer x Edad",
+      "dydx": -5.6e-05,
+      "se": 2.2e-05,
+      "z": -2.5677,
+      "p_valor": 0.010237,
+      "ci_low": -9.9e-05,
+      "ci_high": -1.3e-05,
+      "stars": "**"
+    },
+    {
+      "variable": "edad_cuadrado",
+      "etiqueta": "Edad al cuadrado",
+      "dydx": -1e-06,
+      "se": 1e-06,
+      "z": -0.7736,
+      "p_valor": 0.439153,
+      "ci_low": -2e-06,
+      "ci_high": 1e-06,
+      "stars": ""
+    },
+    {
+      "variable": "educ_secundaria_media",
+      "etiqueta": "Educación: Secundaria / Media",
+      "dydx": 0.001336,
+      "se": 0.000488,
+      "z": 2.7367,
+      "p_valor": 0.006206,
+      "ci_low": 0.000379,
+      "ci_high": 0.002293,
+      "stars": "***"
+    },
+    {
+      "variable": "educ_tecnico_tecnologo",
+      "etiqueta": "Educación: Técnico / Tecnólogo",
+      "dydx": 0.001807,
+      "se": 0.000738,
+      "z": 2.4501,
+      "p_valor": 0.014283,
+      "ci_low": 0.000362,
+      "ci_high": 0.003253,
+      "stars": "**"
+    },
+    {
+      "variable": "educ_superior",
+      "etiqueta": "Educación: Superior (Univ./Posg.)",
+      "dydx": 0.002288,
+      "se": 0.000728,
+      "z": 3.1411,
+      "p_valor": 0.001683,
+      "ci_low": 0.00086,
+      "ci_high": 0.003715,
+      "stars": "***"
+    },
+    {
+      "variable": "regimen_subsidiado",
+      "etiqueta": "Salud: Régimen Subsidiado",
+      "dydx": -0.006536,
+      "se": 0.000518,
+      "z": -12.627,
+      "p_valor": 0.0,
+      "ci_low": -0.00755,
+      "ci_high": -0.005521,
+      "stars": "***"
+    },
+    {
+      "variable": "regimen_especial",
+      "etiqueta": "Salud: Régimen Especial",
+      "dydx": -0.002755,
+      "se": 0.001135,
+      "z": -2.4269,
+      "p_valor": 0.015226,
+      "ci_low": -0.004979,
+      "ci_high": -0.00053,
+      "stars": "**"
+    },
+    {
+      "variable": "sin_afiliacion",
+      "etiqueta": "Salud: Sin afiliación",
+      "dydx": -0.0088,
+      "se": 0.001824,
+      "z": -4.8258,
+      "p_valor": 1e-06,
+      "ci_low": -0.012374,
+      "ci_high": -0.005226,
+      "stars": "***"
+    },
+    {
+      "variable": "urbano",
+      "etiqueta": "Zona urbana (1 = Cabecera)",
+      "dydx": 0.00095,
+      "se": 0.000442,
+      "z": 2.1512,
+      "p_valor": 0.031464,
+      "ci_low": 8.4e-05,
+      "ci_high": 0.001816,
+      "stars": "**"
+    },
+    {
+      "variable": "ln_ingreso",
+      "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+      "dydx": 0.000319,
+      "se": 0.000196,
+      "z": 1.6295,
+      "p_valor": 0.103203,
+      "ci_low": -6.5e-05,
+      "ci_high": 0.000702,
+      "stars": ""
+    },
+    {
+      "variable": "desocupado",
+      "etiqueta": "Actividad: Desocupado",
+      "dydx": 0.001782,
+      "se": 0.001284,
+      "z": 1.3874,
+      "p_valor": 0.165314,
+      "ci_low": -0.000735,
+      "ci_high": 0.004299,
+      "stars": ""
+    },
+    {
+      "variable": "incapacitado",
+      "etiqueta": "Actividad: Incapacitado permanente",
+      "dydx": 0.005205,
+      "se": 0.001263,
+      "z": 4.1225,
+      "p_valor": 3.7e-05,
+      "ci_low": 0.00273,
+      "ci_high": 0.007679,
+      "stars": "***"
+    },
+    {
+      "variable": "inactivo",
+      "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+      "dydx": 0.003121,
+      "se": 0.000505,
+      "z": 6.1755,
+      "p_valor": 0.0,
+      "ci_low": 0.002131,
+      "ci_high": 0.004112,
+      "stars": "***"
+    },
+    {
+      "variable": "enfermedad_cronica",
+      "etiqueta": "Enfermedad crónica diagnosticada",
+      "dydx": 0.004675,
+      "se": 0.000515,
+      "z": 9.0794,
+      "p_valor": 0.0,
+      "ci_low": 0.003666,
+      "ci_high": 0.005684,
+      "stars": "***"
+    }
+  ],
+  "odds_ratios": [
+    {
+      "variable": "mujer",
+      "etiqueta": "Mujer (1 = Sí)",
+      "or": 1.7833,
+      "ci_low": 1.1903,
+      "ci_high": 2.6717,
+      "p_valor": 0.005041
+    },
+    {
+      "variable": "edad",
+      "etiqueta": "Edad (años)",
+      "or": 1.0265,
+      "ci_low": 1.0037,
+      "ci_high": 1.0498,
+      "p_valor": 0.022415
+    },
+    {
+      "variable": "mujer_x_edad",
+      "etiqueta": "Interacción: Mujer x Edad",
+      "or": 0.9905,
+      "ci_low": 0.9835,
+      "ci_high": 0.9975,
+      "p_valor": 0.008221
+    },
+    {
+      "variable": "edad_cuadrado",
+      "etiqueta": "Edad al cuadrado",
+      "or": 0.9999,
+      "ci_low": 0.9997,
+      "ci_high": 1.0001,
+      "p_valor": 0.324934
+    },
+    {
+      "variable": "educ_secundaria_media",
+      "etiqueta": "Educación: Secundaria / Media",
+      "or": 1.2252,
+      "ci_low": 1.0447,
+      "ci_high": 1.4369,
+      "p_valor": 0.012481
+    },
+    {
+      "variable": "educ_tecnico_tecnologo",
+      "etiqueta": "Educación: Técnico / Tecnólogo",
+      "or": 1.3288,
+      "ci_low": 1.0511,
+      "ci_high": 1.68,
+      "p_valor": 0.017481
+    },
+    {
+      "variable": "educ_superior",
+      "etiqueta": "Educación: Superior (Univ./Posg.)",
+      "or": 1.432,
+      "ci_low": 1.1385,
+      "ci_high": 1.8014,
+      "p_valor": 0.002157
+    },
+    {
+      "variable": "regimen_subsidiado",
+      "etiqueta": "Salud: Régimen Subsidiado",
+      "or": 0.3348,
+      "ci_low": 0.2848,
+      "ci_high": 0.3934,
+      "p_valor": 0.0
+    },
+    {
+      "variable": "regimen_especial",
+      "etiqueta": "Salud: Régimen Especial",
+      "or": 0.6526,
+      "ci_low": 0.4597,
+      "ci_high": 0.9265,
+      "p_valor": 0.016992
+    },
+    {
+      "variable": "sin_afiliacion",
+      "etiqueta": "Salud: Sin afiliación",
+      "or": 0.2241,
+      "ci_low": 0.1154,
+      "ci_high": 0.4353,
+      "p_valor": 1e-05
+    },
+    {
+      "variable": "urbano",
+      "etiqueta": "Zona urbana (1 = Cabecera)",
+      "or": 1.1492,
+      "ci_low": 0.9932,
+      "ci_high": 1.3298,
+      "p_valor": 0.06168
+    },
+    {
+      "variable": "ln_ingreso",
+      "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+      "or": 1.0485,
+      "ci_low": 0.9789,
+      "ci_high": 1.1229,
+      "p_valor": 0.176382
+    },
+    {
+      "variable": "desocupado",
+      "etiqueta": "Actividad: Desocupado",
+      "or": 1.3192,
+      "ci_low": 0.8567,
+      "ci_high": 2.0314,
+      "p_valor": 0.208477
+    },
+    {
+      "variable": "incapacitado",
+      "etiqueta": "Actividad: Incapacitado permanente",
+      "or": 2.3464,
+      "ci_low": 1.6059,
+      "ci_high": 3.4284,
+      "p_valor": 1e-05
+    },
+    {
+      "variable": "inactivo",
+      "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+      "or": 1.6565,
+      "ci_low": 1.409,
+      "ci_high": 1.9476,
+      "p_valor": 0.0
+    },
+    {
+      "variable": "enfermedad_cronica",
+      "etiqueta": "Enfermedad crónica diagnosticada",
+      "or": 2.0989,
+      "ci_low": 1.7935,
+      "ci_high": 2.4563,
+      "p_valor": 0.0
+    }
+  ],
+  "diagnosticos": {
+    "vif": [
+      {
+        "variable": "regimen_subsidiado",
+        "etiqueta": "Salud: Régimen Subsidiado",
+        "vif": 1.473
+      },
+      {
+        "variable": "educ_superior",
+        "etiqueta": "Educación: Superior (Univ./Posg.)",
+        "vif": 1.448
+      },
+      {
+        "variable": "inactivo",
+        "etiqueta": "Actividad: Inactivo (Hogar/Estudio)",
+        "vif": 1.433
+      },
+      {
+        "variable": "educ_secundaria_media",
+        "etiqueta": "Educación: Secundaria / Media",
+        "vif": 1.366
+      },
+      {
+        "variable": "educ_tecnico_tecnologo",
+        "etiqueta": "Educación: Técnico / Tecnólogo",
+        "vif": 1.315
+      },
+      {
+        "variable": "mujer",
+        "etiqueta": "Mujer (1 = Sí)",
+        "vif": 1.29
+      },
+      {
+        "variable": "edad",
+        "etiqueta": "Edad (años)",
+        "vif": 1.286
+      },
+      {
+        "variable": "ln_ingreso",
+        "etiqueta": "Log. Ingreso per cápita (ln + 1)",
+        "vif": 1.151
+      },
+      {
+        "variable": "enfermedad_cronica",
+        "etiqueta": "Enfermedad crónica diagnosticada",
+        "vif": 1.143
+      },
+      {
+        "variable": "urbano",
+        "etiqueta": "Zona urbana (1 = Cabecera)",
+        "vif": 1.139
+      },
+      {
+        "variable": "sin_afiliacion",
+        "etiqueta": "Salud: Sin afiliación",
+        "vif": 1.107
+      },
+      {
+        "variable": "regimen_especial",
+        "etiqueta": "Salud: Régimen Especial",
+        "vif": 1.07
+      },
+      {
+        "variable": "desocupado",
+        "etiqueta": "Actividad: Desocupado",
+        "vif": 1.055
+      },
+      {
+        "variable": "incapacitado",
+        "etiqueta": "Actividad: Incapacitado permanente",
+        "vif": 1.051
+      }
+    ],
+    "breusch_pagan": {
+      "lm": 829.49,
+      "p_valor": 3.225307865345892e-166
+    },
+    "white": {
+      "lm": 1255.12,
+      "p_valor": 2.8594002015848497e-185
+    },
+    "linktest_logit": {
+      "hat_coef": 0.6326,
+      "hat_p": 0.081552,
+      "hatsq_coef": -0.0388,
+      "hatsq_z": -1.017,
+      "hatsq_p": 0.309159
+    },
+    "linktest_probit": {
+      "hat_coef": 1.0182,
+      "hat_p": 0.044752,
+      "hatsq_coef": 0.0038,
+      "hatsq_z": 0.0361,
+      "hatsq_p": 0.971231
+    },
+    "lr_test_logit": {
+      "stat": 718.68,
+      "df": 16,
+      "p_valor": 1.362076572022049e-142
+    },
+    "lr_test_probit": {
+      "stat": 720.16,
+      "df": 16,
+      "p_valor": 6.624670173727897e-143
+    },
+    "wald_test_logit": {
+      "stat": 760.04,
+      "df": 16,
+      "p_valor": 2.1112793787397754e-151
+    },
+    "wald_test_probit": {
+      "stat": 687.25,
+      "df": 16,
+      "p_valor": 6.670910525404348e-136
+    }
+  },
+  "roc": {
+    "logit": [
+      {
+        "fpr": 0.0,
+        "tpr": 0.0
+      },
+      {
+        "fpr": 0.0168,
+        "tpr": 0.0946
+      },
+      {
+        "fpr": 0.042,
+        "tpr": 0.1862
+      },
+      {
+        "fpr": 0.0643,
+        "tpr": 0.2607
+      },
+      {
+        "fpr": 0.0977,
+        "tpr": 0.3372
+      },
+      {
+        "fpr": 0.1231,
+        "tpr": 0.3973
+      },
+      {
+        "fpr": 0.148,
+        "tpr": 0.4327
+      },
+      {
+        "fpr": 0.1701,
+        "tpr": 0.4604
+      },
+      {
+        "fpr": 0.1916,
+        "tpr": 0.4881
+      },
+      {
+        "fpr": 0.2193,
+        "tpr": 0.5358
+      },
+      {
+        "fpr": 0.244,
+        "tpr": 0.5587
+      },
+      {
+        "fpr": 0.2664,
+        "tpr": 0.5798
+      },
+      {
+        "fpr": 0.2942,
+        "tpr": 0.6027
+      },
+      {
+        "fpr": 0.3264,
+        "tpr": 0.6409
+      },
+      {
+        "fpr": 0.357,
+        "tpr": 0.6829
+      },
+      {
+        "fpr": 0.381,
+        "tpr": 0.7049
+      },
+      {
+        "fpr": 0.3962,
+        "tpr": 0.7202
+      },
+      {
+        "fpr": 0.4131,
+        "tpr": 0.7364
+      },
+      {
+        "fpr": 0.432,
+        "tpr": 0.744
+      },
+      {
+        "fpr": 0.4451,
+        "tpr": 0.7564
+      },
+      {
+        "fpr": 0.4563,
+        "tpr": 0.767
+      },
+      {
+        "fpr": 0.4681,
+        "tpr": 0.7736
+      },
+      {
+        "fpr": 0.4813,
+        "tpr": 0.7803
+      },
+      {
+        "fpr": 0.4951,
+        "tpr": 0.7908
+      },
+      {
+        "fpr": 0.5047,
+        "tpr": 0.7985
+      },
+      {
+        "fpr": 0.5142,
+        "tpr": 0.8032
+      },
+      {
+        "fpr": 0.5209,
+        "tpr": 0.809
+      },
+      {
+        "fpr": 0.5293,
+        "tpr": 0.8147
+      },
+      {
+        "fpr": 0.5364,
+        "tpr": 0.8195
+      },
+      {
+        "fpr": 0.5446,
+        "tpr": 0.8243
+      },
+      {
+        "fpr": 0.5528,
+        "tpr": 0.8319
+      },
+      {
+        "fpr": 0.5609,
+        "tpr": 0.8338
+      },
+      {
+        "fpr": 0.5691,
+        "tpr": 0.8376
+      },
+      {
+        "fpr": 0.5772,
+        "tpr": 0.8405
+      },
+      {
+        "fpr": 0.5868,
+        "tpr": 0.8481
+      },
+      {
+        "fpr": 0.5963,
+        "tpr": 0.8529
+      },
+      {
+        "fpr": 0.6061,
+        "tpr": 0.8577
+      },
+      {
+        "fpr": 0.6157,
+        "tpr": 0.8625
+      },
+      {
+        "fpr": 0.6259,
+        "tpr": 0.8672
+      },
+      {
+        "fpr": 0.6383,
+        "tpr": 0.873
+      },
+      {
+        "fpr": 0.6485,
+        "tpr": 0.8825
+      },
+      {
+        "fpr": 0.6618,
+        "tpr": 0.8892
+      },
+      {
+        "fpr": 0.6745,
+        "tpr": 0.8959
+      },
+      {
+        "fpr": 0.6862,
+        "tpr": 0.8997
+      },
+      {
+        "fpr": 0.6969,
+        "tpr": 0.9083
+      },
+      {
+        "fpr": 0.7064,
+        "tpr": 0.914
+      },
+      {
+        "fpr": 0.7154,
+        "tpr": 0.9169
+      },
+      {
+        "fpr": 0.7254,
+        "tpr": 0.9255
+      },
+      {
+        "fpr": 0.7344,
+        "tpr": 0.9293
+      },
+      {
+        "fpr": 0.7448,
+        "tpr": 0.9322
+      },
+      {
+        "fpr": 0.7531,
+        "tpr": 0.9398
+      },
+      {
+        "fpr": 0.7614,
+        "tpr": 0.9436
+      },
+      {
+        "fpr": 0.7713,
+        "tpr": 0.9465
+      },
+      {
+        "fpr": 0.7808,
+        "tpr": 0.9484
+      },
+      {
+        "fpr": 0.7894,
+        "tpr": 0.9503
+      },
+      {
+        "fpr": 0.7981,
+        "tpr": 0.9551
+      },
+      {
+        "fpr": 0.8065,
+        "tpr": 0.9589
+      },
+      {
+        "fpr": 0.8138,
+        "tpr": 0.9666
+      },
+      {
+        "fpr": 0.822,
+        "tpr": 0.9685
+      },
+      {
+        "fpr": 0.8301,
+        "tpr": 0.9694
+      },
+      {
+        "fpr": 0.839,
+        "tpr": 0.9713
+      },
+      {
+        "fpr": 0.8479,
+        "tpr": 0.9733
+      },
+      {
+        "fpr": 0.8551,
+        "tpr": 0.9742
+      },
+      {
+        "fpr": 0.8643,
+        "tpr": 0.9742
+      },
+      {
+        "fpr": 0.8733,
+        "tpr": 0.9761
+      },
+      {
+        "fpr": 0.8823,
+        "tpr": 0.978
+      },
+      {
+        "fpr": 0.8905,
+        "tpr": 0.9799
+      },
+      {
+        "fpr": 0.8995,
+        "tpr": 0.9809
+      },
+      {
+        "fpr": 0.908,
+        "tpr": 0.9828
+      },
+      {
+        "fpr": 0.9158,
+        "tpr": 0.9847
+      },
+      {
+        "fpr": 0.9237,
+        "tpr": 0.9847
+      },
+      {
+        "fpr": 0.9322,
+        "tpr": 0.9876
+      },
+      {
+        "fpr": 0.9409,
+        "tpr": 0.9885
+      },
+      {
+        "fpr": 0.9475,
+        "tpr": 0.9904
+      },
+      {
+        "fpr": 0.9555,
+        "tpr": 0.9914
+      },
+      {
+        "fpr": 0.9636,
+        "tpr": 0.9924
+      },
+      {
+        "fpr": 0.9713,
+        "tpr": 0.9943
+      },
+      {
+        "fpr": 0.9798,
+        "tpr": 0.9952
+      },
+      {
+        "fpr": 0.9884,
+        "tpr": 0.9952
+      },
+      {
+        "fpr": 1.0,
+        "tpr": 1.0
+      }
+    ],
+    "probit": [
+      {
+        "fpr": 0.0,
+        "tpr": 0.0
+      },
+      {
+        "fpr": 0.0171,
+        "tpr": 0.0936
+      },
+      {
+        "fpr": 0.0422,
+        "tpr": 0.1872
+      },
+      {
+        "fpr": 0.065,
+        "tpr": 0.2627
+      },
+      {
+        "fpr": 0.0979,
+        "tpr": 0.3381
+      },
+      {
+        "fpr": 0.1247,
+        "tpr": 0.3964
+      },
+      {
+        "fpr": 0.1481,
+        "tpr": 0.4327
+      },
+      {
+        "fpr": 0.1716,
+        "tpr": 0.4632
+      },
+      {
+        "fpr": 0.1895,
+        "tpr": 0.4881
+      },
+      {
+        "fpr": 0.2153,
+        "tpr": 0.533
+      },
+      {
+        "fpr": 0.2404,
+        "tpr": 0.5549
+      },
+      {
+        "fpr": 0.2626,
+        "tpr": 0.5778
+      },
+      {
+        "fpr": 0.2931,
+        "tpr": 0.6017
+      },
+      {
+        "fpr": 0.3231,
+        "tpr": 0.6418
+      },
+      {
+        "fpr": 0.3572,
+        "tpr": 0.6829
+      },
+      {
+        "fpr": 0.3802,
+        "tpr": 0.7058
+      },
+      {
+        "fpr": 0.3963,
+        "tpr": 0.724
+      },
+      {
+        "fpr": 0.4159,
+        "tpr": 0.7373
+      },
+      {
+        "fpr": 0.4331,
+        "tpr": 0.7479
+      },
+      {
+        "fpr": 0.4454,
+        "tpr": 0.7574
+      },
+      {
+        "fpr": 0.4576,
+        "tpr": 0.767
+      },
+      {
+        "fpr": 0.4698,
+        "tpr": 0.7775
+      },
+      {
+        "fpr": 0.4833,
+        "tpr": 0.7822
+      },
+      {
+        "fpr": 0.4961,
+        "tpr": 0.7937
+      },
+      {
+        "fpr": 0.5057,
+        "tpr": 0.8013
+      },
+      {
+        "fpr": 0.5152,
+        "tpr": 0.8061
+      },
+      {
+        "fpr": 0.5235,
+        "tpr": 0.8099
+      },
+      {
+        "fpr": 0.5318,
+        "tpr": 0.8166
+      },
+      {
+        "fpr": 0.5396,
+        "tpr": 0.8233
+      },
+      {
+        "fpr": 0.5481,
+        "tpr": 0.8262
+      },
+      {
+        "fpr": 0.5567,
+        "tpr": 0.83
+      },
+      {
+        "fpr": 0.5645,
+        "tpr": 0.8367
+      },
+      {
+        "fpr": 0.5727,
+        "tpr": 0.8415
+      },
+      {
+        "fpr": 0.5805,
+        "tpr": 0.8424
+      },
+      {
+        "fpr": 0.5897,
+        "tpr": 0.85
+      },
+      {
+        "fpr": 0.599,
+        "tpr": 0.8558
+      },
+      {
+        "fpr": 0.6089,
+        "tpr": 0.8586
+      },
+      {
+        "fpr": 0.6187,
+        "tpr": 0.8634
+      },
+      {
+        "fpr": 0.6293,
+        "tpr": 0.8701
+      },
+      {
+        "fpr": 0.6412,
+        "tpr": 0.8777
+      },
+      {
+        "fpr": 0.6526,
+        "tpr": 0.8844
+      },
+      {
+        "fpr": 0.664,
+        "tpr": 0.8902
+      },
+      {
+        "fpr": 0.6761,
+        "tpr": 0.8978
+      },
+      {
+        "fpr": 0.6872,
+        "tpr": 0.9026
+      },
+      {
+        "fpr": 0.6968,
+        "tpr": 0.9102
+      },
+      {
+        "fpr": 0.7065,
+        "tpr": 0.916
+      },
+      {
+        "fpr": 0.7175,
+        "tpr": 0.9207
+      },
+      {
+        "fpr": 0.7267,
+        "tpr": 0.9255
+      },
+      {
+        "fpr": 0.7354,
+        "tpr": 0.9312
+      },
+      {
+        "fpr": 0.7452,
+        "tpr": 0.9331
+      },
+      {
+        "fpr": 0.7542,
+        "tpr": 0.9398
+      },
+      {
+        "fpr": 0.7633,
+        "tpr": 0.9427
+      },
+      {
+        "fpr": 0.7722,
+        "tpr": 0.9465
+      },
+      {
+        "fpr": 0.7817,
+        "tpr": 0.9522
+      },
+      {
+        "fpr": 0.7907,
+        "tpr": 0.9542
+      },
+      {
+        "fpr": 0.7996,
+        "tpr": 0.9589
+      },
+      {
+        "fpr": 0.808,
+        "tpr": 0.9599
+      },
+      {
+        "fpr": 0.816,
+        "tpr": 0.9656
+      },
+      {
+        "fpr": 0.8247,
+        "tpr": 0.9704
+      },
+      {
+        "fpr": 0.8325,
+        "tpr": 0.9723
+      },
+      {
+        "fpr": 0.8411,
+        "tpr": 0.9733
+      },
+      {
+        "fpr": 0.8492,
+        "tpr": 0.9733
+      },
+      {
+        "fpr": 0.8588,
+        "tpr": 0.9742
+      },
+      {
+        "fpr": 0.8668,
+        "tpr": 0.9752
+      },
+      {
+        "fpr": 0.8748,
+        "tpr": 0.9761
+      },
+      {
+        "fpr": 0.8835,
+        "tpr": 0.979
+      },
+      {
+        "fpr": 0.8916,
+        "tpr": 0.9819
+      },
+      {
+        "fpr": 0.8999,
+        "tpr": 0.9828
+      },
+      {
+        "fpr": 0.9085,
+        "tpr": 0.9838
+      },
+      {
+        "fpr": 0.9162,
+        "tpr": 0.9838
+      },
+      {
+        "fpr": 0.9239,
+        "tpr": 0.9847
+      },
+      {
+        "fpr": 0.9318,
+        "tpr": 0.9876
+      },
+      {
+        "fpr": 0.9396,
+        "tpr": 0.9876
+      },
+      {
+        "fpr": 0.9483,
+        "tpr": 0.9895
+      },
+      {
+        "fpr": 0.956,
+        "tpr": 0.9914
+      },
+      {
+        "fpr": 0.9637,
+        "tpr": 0.9933
+      },
+      {
+        "fpr": 0.9724,
+        "tpr": 0.9943
+      },
+      {
+        "fpr": 0.9807,
+        "tpr": 0.9952
+      },
+      {
+        "fpr": 0.9891,
+        "tpr": 0.9952
+      },
+      {
+        "fpr": 1.0,
+        "tpr": 1.0
+      }
+    ],
+    "auc_logit": 0.7234,
+    "auc_probit": 0.7238
+  },
+  "matriz_confusion": {
+    "umbral_050": {
+      "tn": 167518,
+      "fp": 0,
+      "fn": 1047,
+      "tp": 0,
+      "exactitud": 99.38,
+      "sensibilidad": 0.0,
+      "especificidad": 100.0
+    },
+    "umbral_youden": {
+      "tn": 106097,
+      "fp": 61421,
+      "fn": 319,
+      "tp": 728,
+      "exactitud": 63.37,
+      "sensibilidad": 69.53,
+      "especificidad": 63.33,
+      "umbral": 0.0055
+    }
+  },
+  "simulador": {
+    "logit_params": {
+      "const": -6.791622502786142,
+      "mujer": 0.5784556727155837,
+      "edad": 0.026162891058271798,
+      "mujer_x_edad": -0.009538298897407236,
+      "edad_cuadrado": -0.0001052337817869447,
+      "educ_secundaria_media": 0.2031092212472376,
+      "educ_tecnico_tecnologo": 0.28429600966667307,
+      "educ_superior": 0.35910499691267544,
+      "regimen_subsidiado": -1.0943416560163635,
+      "regimen_especial": -0.42672871633344217,
+      "sin_afiliacion": -1.4955610580545857,
+      "urbano": 0.13909868877804618,
+      "ln_ingreso": 0.04732028459023528,
+      "desocupado": 0.2770283281573822,
+      "incapacitado": 0.8528910761513787,
+      "inactivo": 0.5047359486723845,
+      "enfermedad_cronica": 0.7413933178169743
+    },
+    "probit_params": {
+      "const": -3.1316112931570323,
+      "mujer": 0.19446766623343834,
+      "edad": 0.008772305004640903,
+      "mujer_x_edad": -0.0033432268645002456,
+      "edad_cuadrado": -2.995829956687153e-05,
+      "educ_secundaria_media": 0.07969215683920426,
+      "educ_tecnico_tecnologo": 0.10780888386771476,
+      "educ_superior": 0.13647574304129667,
+      "regimen_subsidiado": -0.3898933766951267,
+      "regimen_especial": -0.16433352942297802,
+      "sin_afiliacion": -0.5249717492808554,
+      "urbano": 0.05668772711666007,
+      "ln_ingreso": 0.019009311928530653,
+      "desocupado": 0.10629354626850221,
+      "incapacitado": 0.3104915411470161,
+      "inactivo": 0.1861860653638573,
+      "enfermedad_cronica": 0.278879921106091
+    },
+    "mpl_params": {
+      "const": -8.350843751645448e-05,
+      "mujer": 0.0017030693424563174,
+      "edad": 6.14982895453184e-05,
+      "mujer_x_edad": -3.624263819094701e-05,
+      "edad_cuadrado": 3.5417727808280116e-07,
+      "educ_secundaria_media": 0.001839719206912734,
+      "educ_tecnico_tecnologo": 0.0020683556762394273,
+      "educ_superior": 0.0031166623231412053,
+      "regimen_subsidiado": -0.007905656317405672,
+      "regimen_especial": -0.003926923720514133,
+      "sin_afiliacion": -0.008336360090117716,
+      "urbano": 0.000677611503810236,
+      "ln_ingreso": 0.00031509041202280424,
+      "desocupado": 0.0015774569911827098,
+      "incapacitado": 0.007151341846326683,
+      "inactivo": 0.0034647240395860156,
+      "enfermedad_cronica": 0.006847688046672377
+    },
+    "ingreso_pc_mediano": 675000
+  }
+}

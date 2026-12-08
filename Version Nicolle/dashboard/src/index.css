@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.academic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.academic-table thead th {
+  border-top: 2px solid #0F172A;
+  border-bottom: 1.5px solid #0F172A;
+  background-color: #F1F5F9;
+  color: #0F172A;
+  font-weight: 600;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.academic-table tbody td {
+  border-bottom: 1px solid #E2E8F0;
+  padding: 0.55rem 0.75rem;
+  color: #0F172A;
+}
+.academic-table tbody tr:last-child td {
+  border-bottom: 2px solid #0F172A;
+}
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .academic-table {
+    font-size: 0.78rem;
+  }
+  .academic-table thead th,
+  .academic-table tbody td {
+    padding: 0.45rem 0.5rem;
+  }
+}
