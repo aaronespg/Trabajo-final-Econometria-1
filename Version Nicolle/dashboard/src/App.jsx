@@ -23,6 +23,7 @@ import {
   Cell,
   ComposedChart,
   ErrorBar,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -564,9 +565,9 @@ export default function App() {
                 description="Contraste descriptivo entre riesgo clínico observable y acceso efectivo por aseguramiento"
                 icon={Database}
               />
-              <div className="h-[310px] w-full">
+              <div className="h-[320px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={DATA.eda_graficos.por_cronica_y_regimen} margin={{ top: 10, right: 12, left: isCompact ? -12 : 0, bottom: isCompact ? 38 : 10 }}>
+                  <BarChart data={DATA.eda_graficos.por_cronica_y_regimen} margin={{ top: 26, right: 12, left: isCompact ? -12 : 0, bottom: isCompact ? 38 : 10 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis
                       dataKey="categoria"
@@ -575,7 +576,7 @@ export default function App() {
                       textAnchor={isCompact ? "end" : "middle"}
                       tick={{ fontSize: isCompact ? 10 : 12, fill: "#0F172A" }}
                     />
-                    <YAxis unit="%" tick={{ fontSize: isCompact ? 10 : 12, fill: "#475569" }} />
+                    <YAxis unit="%" domain={[0, (dataMax) => Number((dataMax * 1.18).toFixed(2))]} tick={{ fontSize: isCompact ? 10 : 12, fill: "#475569" }} />
                     <Tooltip formatter={(v) => [`${v} %`, "Hospitalización"]} />
                     <Bar dataKey="tasa" name="Tasa de hospitalización (%)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                       {DATA.eda_graficos.por_cronica_y_regimen.map((entry, idx) => (
@@ -584,6 +585,12 @@ export default function App() {
                           fill={idx === 1 ? "#991B1B" : idx === 0 ? "#64748B" : idx === 5 ? "#B45309" : idx === 3 ? "#0D9488" : "#0F3D5E"}
                         />
                       ))}
+                      <LabelList
+                        dataKey="tasa"
+                        position="top"
+                        formatter={(v) => `${Number(v).toFixed(2)} %`}
+                        style={{ fill: "#0F172A", fontSize: isCompact ? 10 : 12, fontWeight: 600 }}
+                      />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -1280,7 +1287,7 @@ export default function App() {
               </div>
 
               <div className="mt-5">
-                <div className="h-[190px] w-full">
+                <div className="h-[215px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={[
@@ -1288,16 +1295,26 @@ export default function App() {
                         { modelo: "Probit", prob: Number(simResult.pProbit.toFixed(2)) },
                         { modelo: "MPL", prob: Number(simResult.pMpl.toFixed(2)) },
                       ]}
-                      margin={{ top: 10, right: 15, left: 0, bottom: 5 }}
+                      margin={{ top: 26, right: 16, left: 0, bottom: 5 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="modelo" tick={{ fontSize: 12, fill: "#0F172A" }} />
-                      <YAxis unit="%" tick={{ fontSize: 12, fill: "#475569" }} />
-                      <Tooltip formatter={(v) => [`${v} %`, "Probabilidad"]} />
-                      <Bar dataKey="prob" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                      <XAxis dataKey="modelo" tick={{ fontSize: 12, fontWeight: 600, fill: "#0F172A" }} />
+                      <YAxis
+                        unit="%"
+                        domain={[0, (dataMax) => Math.max(0.5, Number((dataMax * 1.24).toFixed(2)))]}
+                        tick={{ fontSize: 12, fill: "#475569" }}
+                      />
+                      <Tooltip formatter={(v) => [`${Number(v).toFixed(2)} %`, "Probabilidad"]} />
+                      <Bar dataKey="prob" barSize={52} radius={[6, 6, 0, 0]} isAnimationActive={false}>
                         <Cell fill="#0F3D5E" />
                         <Cell fill="#0F766E" />
                         <Cell fill="#64748B" />
+                        <LabelList
+                          dataKey="prob"
+                          position="top"
+                          formatter={(v) => `${Number(v).toFixed(2)} %`}
+                          style={{ fill: "#0F172A", fontSize: 12, fontWeight: 700 }}
+                        />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
